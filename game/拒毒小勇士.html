@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拒毒小勇士</title>
+<style>
+:root{--pri:#ff7a59;--pri2:#ff4f81;--ok:#22b573;--bad:#e5484d;--ink:#2a2546;--sky:#6c5ce7;--sky2:#8f7bff;--gold:#f6b93b;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;overflow-x:hidden;
+  background:radial-gradient(ellipse at 20% 10%,#8b7bff 0%,transparent 45%),radial-gradient(ellipse at 85% 90%,#ff6fa5 0%,transparent 40%),linear-gradient(160deg,#5b4bd6,#2a1f6b 55%,#16123a)}
+/* 背景漂浮裝飾 */
+#bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#bgfx span{position:absolute;font-size:34px;opacity:.18;animation:floatUp linear infinite;font-family:var(--emoji)}
+@keyframes floatUp{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+#bgfx i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+
+#app{position:relative;z-index:1;width:min(1000px,100%);min-height:670px;border-radius:28px;padding:22px 28px;overflow:hidden;
+  background:linear-gradient(180deg,#ffffff 0%,#f7f4ff 100%);box-shadow:0 0 0 6px rgba(255,255,255,.15),0 25px 70px rgba(0,0,0,.5)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(#e7e1ff 1.4px,transparent 1.4px);background-size:22px 22px}
+#app>:not(.toast):not(.overlay):not(#fx){position:relative}
+h1{margin:6px 0}
+h2{font-size:30px;margin:6px 0 8px}
+p{font-size:20px;line-height:1.6;margin:8px 0}
+.center{text-align:center}
+.emo{font-family:var(--emoji)}
+
+.btn{font:inherit;font-size:21px;font-weight:bold;border:none;border-radius:16px;padding:12px 30px;color:#fff;cursor:pointer;margin:6px;
+  background:linear-gradient(180deg,#ff9a6b,#ff6a4d);box-shadow:0 6px 0 #c94a30,0 10px 20px rgba(255,106,77,.35);transition:transform .1s,box-shadow .1s;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c94a30}
+.btn.alt{background:linear-gradient(180deg,#9d8cff,#6c5ce7);box-shadow:0 6px 0 #4734b8,0 10px 20px rgba(108,92,231,.35)}
+.btn.alt:active{box-shadow:0 2px 0 #4734b8}
+.btn.big{font-size:26px;padding:18px 44px}
+
+/* HUD */
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:bold;color:#fff;border-radius:18px;padding:10px 20px;margin-bottom:12px;
+  background:linear-gradient(90deg,var(--hudA,#6c5ce7),var(--hudB,#a66cff));box-shadow:0 6px 16px rgba(108,92,231,.3)}
+.hud .lv{display:flex;align-items:center;gap:8px;font-size:20px}
+.hud .lv .emo{font-size:26px}
+.hearts{letter-spacing:2px;font-size:22px;font-family:var(--emoji)}
+.hearts .lost{filter:grayscale(1);opacity:.4}
+.hearts .hit{display:inline-block;animation:heartHit .6s}
+@keyframes heartHit{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-15deg)}100%{transform:scale(1)}}
+.scorePill{background:rgba(255,255,255,.22);border-radius:30px;padding:4px 14px}
+.scorePill.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+.snd{cursor:pointer;font-family:var(--emoji)}
+
+/* 開始畫面 */
+.titleWrap{padding-top:6px}
+.bigTitle{font-size:78px;font-weight:900;letter-spacing:6px;margin:0;
+  background:linear-gradient(180deg,#ffb36b,#ff4f81 55%,#a44bff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #fff) drop-shadow(0 8px 14px rgba(164,75,255,.35))}
+.heroStage{position:relative;height:150px}
+.heroStage .hero{font-size:110px;position:absolute;left:50%;top:10px;transform:translateX(-50%);animation:heroFloat 2.4s ease-in-out infinite;font-family:var(--emoji)}
+.heroStage .shield{font-size:60px;position:absolute;left:calc(50% + 40px);top:60px;animation:heroFloat 2.4s ease-in-out infinite .3s;font-family:var(--emoji)}
+.heroStage .deco{position:absolute;font-size:40px;opacity:.85;font-family:var(--emoji);animation:wob 3s ease-in-out infinite}
+.heroStage .deco.x{width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.heroStage .deco.x::before{content:"";position:absolute;inset:0;border:4px solid rgba(229,72,77,.85);border-radius:50%}
+.heroStage .deco.x::after{content:"";position:absolute;left:50%;top:50%;width:62px;height:4px;margin:-2px 0 0 -31px;background:rgba(229,72,77,.85);border-radius:2px;transform:rotate(-45deg)}
+@keyframes heroFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-12px)}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}
+.story{background:#fff;border-radius:18px;padding:12px 20px;margin:8px auto;max-width:760px;box-shadow:0 4px 0 #e6e0ff}
+.gradeBtns{display:flex;gap:26px;justify-content:center;margin:16px 0}
+.gradeCard{width:280px;border:none;border-radius:22px;padding:18px 14px;cursor:pointer;font:inherit;color:#fff;transition:transform .15s}
+.gradeCard:hover{transform:translateY(-6px) scale(1.03)}
+.gradeCard .emo{font-size:54px;display:block}
+.gradeCard b{font-size:28px;display:block}
+.gradeCard span{font-size:17px;opacity:.95}
+.gradeCard.mid{background:linear-gradient(160deg,#5fd38d,#1fa67a);box-shadow:0 8px 0 #157a59}
+.gradeCard.high{background:linear-gradient(160deg,#ff9a6b,#ff4f81);box-shadow:0 8px 0 #c43262}
+.route{display:flex;justify-content:center;gap:6px;align-items:center;flex-wrap:wrap;font-size:16px;color:#6b6490}
+.route span{background:#efeaff;border-radius:20px;padding:4px 12px}
+
+/* 關卡介紹 */
+.introIcon{width:180px;height:180px;border-radius:50%;margin:30px auto 10px;display:flex;align-items:center;justify-content:center;font-size:100px;font-family:var(--emoji);
+  background:radial-gradient(circle,#fff 30%,var(--ic,#d9d1ff) 70%);box-shadow:0 0 0 10px rgba(255,255,255,.7),0 0 60px var(--ic,#b9a9ff);animation:heroFloat2 2.4s ease-in-out infinite}
+@keyframes heroFloat2{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.lvTag{display:inline-block;background:var(--ink);color:#fff;border-radius:30px;padding:4px 16px;font-size:16px;letter-spacing:2px}
+.descBox{background:#fff;border-radius:18px;padding:14px 22px;margin:14px auto;max-width:700px;box-shadow:0 4px 0 #e6e0ff}
+
+/* 第一關卡片 */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0}
+.card{position:relative;border-radius:18px;padding:12px 8px 10px;text-align:center;cursor:pointer;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#fff,#f5f2ff);border:3px solid #e6e0ff;box-shadow:0 5px 0 #ddd5ff;transition:transform .15s,box-shadow .15s,border-color .15s;animation:cardIn .45s backwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.9)}}
+.card:hover{transform:translateY(-5px);border-color:var(--sky2);box-shadow:0 10px 0 #cfc4ff}
+.card .badge{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-family:var(--emoji);
+  background:radial-gradient(circle at 35% 30%,#fff,#ebe5ff);box-shadow:inset 0 -3px 0 #ddd5ff}
+.card .nm{font-size:15.5px;margin-top:6px;line-height:1.35}
+.card .stamp{position:absolute;top:8px;right:6px;font-weight:900;font-size:17px;padding:2px 8px;border:3px solid;border-radius:8px;transform:rotate(12deg);animation:stamp .35s;background:rgba(255,255,255,.85)}
+@keyframes stamp{from{transform:rotate(12deg) scale(2.4);opacity:0}}
+.card.found{border-color:var(--ok);background:linear-gradient(180deg,#eafff3,#d6f7e6);box-shadow:0 5px 0 #a8e6c6;cursor:default}
+.card.found .stamp{color:var(--bad);border-color:var(--bad)}
+.card.wrong{border-color:#bdb6d6;background:linear-gradient(180deg,#f4f4f7,#e9e8ef);box-shadow:0 5px 0 #d4d1e0;cursor:default;animation:shakeX .45s}
+.card.wrong .stamp{color:#22a06b;border-color:#22a06b}
+.feedback{min-height:60px;border-radius:16px;padding:12px 18px;font-size:19px;line-height:1.5;background:#fff;box-shadow:0 4px 0 #e6e0ff}
+.feedback.ok{background:#e8fbf1;box-shadow:0 4px 0 #a8e6c6;border-left:7px solid var(--ok)}
+.feedback.bad{background:#fff0f0;box-shadow:0 4px 0 #f6c4c4;border-left:7px solid var(--bad)}
+.feedback.mid{background:#fff7e3;box-shadow:0 4px 0 #f6dc9a;border-left:7px solid var(--gold)}
+.tips{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.tip{color:#fff;border-radius:30px;padding:7px 18px;font-size:17px;font-weight:bold;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.tip:nth-child(1){background:linear-gradient(90deg,#6c5ce7,#8f7bff)}
+.tip:nth-child(2){background:linear-gradient(90deg,#ff7a59,#ff4f81)}
+.tip:nth-child(3){background:linear-gradient(90deg,#1fa67a,#5fd38d)}
+.progress{height:14px;background:#ebe5ff;border-radius:10px;overflow:hidden;margin:4px 0 2px}
+.progress div{height:100%;background:linear-gradient(90deg,#5fd38d,#1fa67a);transition:width .4s;border-radius:10px}
+
+/* 第二關 */
+.scene{display:flex;gap:20px;align-items:flex-end;border-radius:22px;padding:18px 20px;margin:10px 0;
+  background:linear-gradient(180deg,#cfe9ff 0%,#e9f5ff 60%,#c9efc9 60%,#b6e3b6 100%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.05)}
+.avatar{flex:none;width:120px;text-align:center}
+.avatar .face{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:70px;font-family:var(--emoji);
+  background:radial-gradient(circle at 35% 30%,#fff,#ffe7d6);border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.12);animation:heroFloat2 2.6s ease-in-out infinite}
+.avatar b{display:inline-block;margin-top:6px;background:var(--ink);color:#fff;border-radius:20px;padding:2px 12px;font-size:15px}
+.bubble{position:relative;flex:1;background:#fff;border-radius:20px;padding:16px 20px;font-size:23px;line-height:1.5;box-shadow:0 5px 0 rgba(0,0,0,.08);margin-bottom:40px;animation:pop .4s}
+.bubble::before{content:"";position:absolute;left:-18px;bottom:22px;border:12px solid transparent;border-right:18px solid #fff;border-left:0}
+.opts{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.opt{font:inherit;font-size:20px;text-align:left;background:#fff;border:3px solid #e6e0ff;border-radius:16px;padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:0 4px 0 #e6e0ff;transition:transform .1s,border-color .1s}
+.opt .k{flex:none;width:34px;height:34px;border-radius:50%;background:#efeaff;color:var(--sky);font-weight:900;display:flex;align-items:center;justify-content:center}
+.opt:hover:not(:disabled){border-color:var(--sky2);transform:translateX(4px)}
+.opt.best{border-color:var(--ok);background:#e8fbf1;box-shadow:0 4px 0 #a8e6c6}
+.opt.best .k{background:var(--ok);color:#fff}
+.opt.okish{border-color:var(--gold);background:#fff7e3;box-shadow:0 4px 0 #f6dc9a}
+.opt.no{border-color:var(--bad);background:#fff0f0;box-shadow:0 4px 0 #f6c4c4}
+.opt.no .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt:disabled:not(.best):not(.no):not(.okish){opacity:.55}
+.dots{display:flex;gap:8px;justify-content:center;margin:2px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#e1dbff}
+.dots i.on{background:var(--sky)}
+.dots i.done{background:var(--ok)}
+
+/* 第三關 */
+.mazeBar{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 8px;font-size:18px}
+.helpSlots{display:flex;gap:8px;align-items:center}
+.slot{width:44px;height:44px;border-radius:12px;background:#efeaff;display:flex;align-items:center;justify-content:center;font-size:26px;font-family:var(--emoji);border:2px dashed #cfc4ff}
+.slot.got{background:linear-gradient(180deg,#fff3c4,#ffd86b);border:2px solid #f6b93b;animation:pop .45s}
+.slot:not(.got) span{filter:grayscale(1);opacity:.35}
+.mazeWrap{border-radius:18px;padding:8px;background:linear-gradient(180deg,#3b2f9e,#2a1f6b);box-shadow:0 10px 24px rgba(42,31,107,.35);width:fit-content;max-width:100%;margin:0 auto}
+canvas{display:block;border-radius:12px;max-width:100%}
+.pad{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.pad button{font-size:24px;width:60px;height:50px;border-radius:14px;border:none;background:linear-gradient(180deg,#fff,#ebe5ff);box-shadow:0 4px 0 #cfc4ff;cursor:pointer;touch-action:none;font-family:var(--emoji)}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #cfc4ff}
+
+/* 彈出視窗 */
+.overlay{position:absolute;inset:0;background:rgba(30,20,70,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:10;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}}
+.modal{background:linear-gradient(180deg,#fff,#f7f4ff);border-radius:26px;padding:24px 30px;width:min(620px,92%);text-align:center;box-shadow:0 0 0 6px rgba(255,255,255,.4),0 20px 50px rgba(0,0,0,.4)}
+.modal .opt{justify-content:center}
+.modal .mon{font-size:80px;font-family:var(--emoji);animation:wob 1.2s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 0 14px #b26bff)}
+
+/* 魔王戰 */
+.arena{position:relative;height:285px;border-radius:22px;overflow:hidden;margin-bottom:12px;
+  background:radial-gradient(ellipse at 75% 35%,rgba(255,80,160,.45),transparent 50%),linear-gradient(180deg,#1c1446 0%,#3a2380 60%,#24184f 60%,#170f38 100%)}
+.arena::after{content:"";position:absolute;left:0;right:0;top:60%;height:3px;background:linear-gradient(90deg,transparent,#a88bff,transparent);opacity:.6}
+.arena .star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:twinkle 2.5s infinite}
+.ftr{position:absolute;text-align:center;color:#fff;bottom:28px}
+.ftr .emo{display:block;line-height:1}
+.ftr.me{left:12%}
+.ftr.me .emo{font-size:96px;animation:heroFloat2 2s ease-in-out infinite}
+.ftr.bs{right:10%}
+.ftr.bs .emo{font-size:112px;animation:bossFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 22px #ff4fa0)}
+@keyframes bossFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}
+.ftr .shadow{width:110px;height:16px;border-radius:50%;background:rgba(0,0,0,.45);margin:4px auto 0}
+.ftr .nameTag{font-weight:bold;font-size:16px;background:rgba(255,255,255,.15);border-radius:20px;padding:2px 12px;display:inline-block;margin-top:4px}
+.hpWrap{position:absolute;right:5%;top:14px;width:300px;z-index:3;color:#fff;font-weight:bold;font-size:15px}
+.hpbar{height:20px;background:rgba(255,255,255,.18);border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.4);margin-top:4px}
+.hpbar div{height:100%;background:linear-gradient(90deg,#ff3d6e,#ff9a6b);transition:width .5s;box-shadow:0 0 12px #ff3d6e}
+.dmg{position:absolute;font-size:40px;font-weight:900;color:#ffe066;-webkit-text-stroke:2px #b3002d;animation:dmgUp 1s forwards;pointer-events:none;z-index:5}
+@keyframes dmgUp{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-70px) scale(1.2);opacity:0}}
+.shot{position:absolute;font-size:46px;font-family:var(--emoji);z-index:4;pointer-events:none;animation:shot .45s ease-in forwards}
+@keyframes shot{from{left:22%;bottom:90px;transform:scale(.6) rotate(0)}to{left:72%;bottom:110px;transform:scale(1.4) rotate(540deg)}}
+.shotB{position:absolute;font-size:46px;font-family:var(--emoji);z-index:4;pointer-events:none;animation:shotB .45s ease-in forwards}
+@keyframes shotB{from{left:72%;bottom:110px}to{left:18%;bottom:80px;transform:scale(1.3)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash .3s;pointer-events:none}
+.flash.red{background:#ff3d6e}
+@keyframes flash{30%{opacity:.5}}
+.combo{position:absolute;left:50%;top:14px;transform:translateX(-50%);color:#ffe066;font-weight:900;font-size:24px;text-shadow:0 2px 0 #b3002d}
+.qbox{background:linear-gradient(90deg,#efeaff,#fff);border-radius:18px;padding:14px 20px;font-size:22px;font-weight:bold;box-shadow:0 4px 0 #e6e0ff}
+.opts4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+.shake{animation:shakeX .45s}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:linear-gradient(90deg,#2a2546,#45306e);color:#fff;padding:12px 24px;border-radius:30px;font-size:19px;z-index:20;animation:toastIn .35s;max-width:90%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+@keyframes toastIn{from{transform:translate(-50%,-30px);opacity:0}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:30}
+
+/* 過關、結局 */
+.medal{font-size:110px;font-family:var(--emoji);display:inline-block;animation:medal 1s ease-out}
+@keyframes medal{0%{transform:scale(0) rotate(-180deg)}70%{transform:scale(1.15) rotate(10deg)}100%{transform:scale(1)}}
+.statRow{display:flex;gap:16px;justify-content:center;margin:14px 0}
+.stat{background:#fff;border-radius:18px;padding:12px 24px;box-shadow:0 4px 0 #e6e0ff;font-size:18px}
+.stat b{display:block;font-size:34px;color:var(--sky)}
+.stars{font-size:60px;letter-spacing:8px;font-family:var(--emoji)}
+.stars span{display:inline-block;animation:medal .6s backwards}
+.stars span.off{filter:grayscale(1);opacity:.3}
+input.name{font:inherit;font-size:24px;padding:10px 16px;border-radius:14px;border:3px solid #cfc4ff;width:260px;text-align:center;outline:none}
+input.name:focus{border-color:var(--sky)}
+.small{font-size:16px;color:#6b6490}
+#cert{display:none}
+.cert{width:100%;border:14px double var(--gold);border-radius:14px;padding:40px;text-align:center;background:radial-gradient(circle,#fffdf5,#fff6dc)}
+.cert h1{font-size:62px;color:#c0392b;margin:10px 0;letter-spacing:8px}
+.cert .nm{font-size:46px;font-weight:bold;border-bottom:3px solid #333;display:inline-block;min-width:300px;margin:16px 0}
+.cert p{font-size:24px}
+@media print{
+  body{background:#fff;padding:0;display:block}
+  #app,#bgfx{display:none}
+  #cert{display:block}
+  @page{size:A4 landscape;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div id="bgfx"></div>
+<div id="app"></div>
+<div id="cert"></div>
+
+<script>
+/* =========================================================
+   題庫區（老師可直接修改這裡的文字）
+   mid = 中年級（三、四年級）   high = 高年級（五、六年級）
+   ========================================================= */
+const DATA = {
+  // 第一關：偽裝識破（bad = 可疑物品，good = 安全物品）
+  disguise: {
+    mid: {
+      bad: [
+        {e:"☕", n:"包裝很可愛、但沒有任何文字的咖啡包", why:"沒有標示的咖啡包可能是偽裝的毒品，「標示不明，不碰！」"},
+        {e:"🧃", n:"放在桌上、已經被打開過的飲料", why:"不知道誰打開過的飲料可能被加了東西，「包裝已拆，當心！」"},
+        {e:"🍬", n:"陌生人送的、說「吃了會很開心」的糖果", why:"陌生人給的東西不要拿，說有「神奇效果」的更要小心！"},
+        {e:"🍮", n:"沒有品牌、沒有成分的果凍", why:"毒品常偽裝成果凍，來路不明的不要吃。"},
+        {e:"🍘", n:"路上撿到的小包梅子粉", why:"撿到的東西不知道是什麼，不要吃，交給大人處理。"},
+        {e:"🧸", n:"印著卡通圖案的不明粉末包", why:"可愛包裝是壞人降低戒心的手法，不明粉末不要碰。"}
+      ],
+      good: [
+        {e:"🥛", n:"自己在超商買、標示完整的牛奶", why:"有完整標示、自己買的、沒拆封，是安全的。"},
+        {e:"🍱", n:"家人幫你準備的便當", why:"家人準備的食物是安全的。"},
+        {e:"🍎", n:"營養午餐發的水果", why:"學校營養午餐的水果是安全的。"},
+        {e:"🍪", n:"沒拆封、有品牌和有效日期的餅乾", why:"有品牌、成分、有效日期，又沒拆封，是安全的。"},
+        {e:"💧", n:"一直帶在身邊的自己的水壺", why:"一直在自己視線內的水壺是安全的。"},
+        {e:"🍙", n:"和家人一起在店裡買的飯糰", why:"和家人在店裡買的，是安全的。"}
+      ]
+    },
+    high: {
+      bad: [
+        {e:"☕", n:"學長給的、說能提神讀書的咖啡包", why:"毒品常偽裝成咖啡包、奶茶包，說能「提神」更要警覺。"},
+        {e:"🧃", n:"離開座位回來後，被打開過的飲料", why:"飲料離開視線就可能被加料，「包裝已拆，當心！」"},
+        {e:"🍬", n:"網友寄來的「神奇效果」軟糖", why:"網友寄的不明食品很危險，標榜神奇效果的更不要碰。"},
+        {e:"🍮", n:"派對上傳來傳去、沒有標示的果凍", why:"毒品常偽裝成果凍，來路不明的不要吃。"},
+        {e:"🍘", n:"包裝很潮、沒有成分標示的梅子粉", why:"毒品也會偽裝成梅子粉，「標示不明，不碰！」"},
+        {e:"💨", n:"同學給的來路不明電子煙彈", why:"電子煙在台灣是禁止的，煙彈還可能被摻入毒品。"}
+      ],
+      good: [
+        {e:"🥛", n:"自己在超商買、標示完整的牛奶", why:"有完整標示、自己買的、沒拆封，是安全的。"},
+        {e:"🍱", n:"家人幫你準備的便當", why:"家人準備的食物是安全的。"},
+        {e:"🍎", n:"營養午餐發的水果", why:"學校營養午餐的水果是安全的。"},
+        {e:"🍪", n:"沒拆封、有品牌和有效日期的餅乾", why:"有品牌、成分、有效日期，又沒拆封，是安全的。"},
+        {e:"💧", n:"一直帶在身邊的自己的水壺", why:"一直在自己視線內的水壺是安全的。"},
+        {e:"🧋", n:"自己在店裡看著店員做好的飲料", why:"自己看著做好、一直拿在手上，是安全的。"}
+      ]
+    }
+  },
+
+  // 第二關：拒絕三招（s：100 最好、40 普通、0 不好）
+  refuse: {
+    mid: [
+      {who:"🧑", name:"鄰居大哥哥", say:"這包彩色糖果吃了很好玩喔！不要跟你爸媽說。", opts:[
+        {t:"「我不要，謝謝！」然後離開，回家告訴爸媽。", s:100, fb:"太棒了！堅定拒絕、馬上離開，還告訴大人。要你「保密」的東西最危險！"},
+        {t:"先收下，等一下再偷偷丟掉。", s:40, fb:"沒有吃很好，但最好一開始就不要收下，而且要告訴大人。"},
+        {t:"吃一顆看看就好。", s:0, fb:"不行喔！來路不明的糖果可能是偽裝的毒品，一顆也不能吃。"}]},
+      {who:"👤", name:"公園裡的陌生人", say:"小朋友，這瓶飲料免費送你喝！", opts:[
+        {t:"「不用了，謝謝。」然後走到家人身邊。", s:100, fb:"很好！陌生人給的飲料不喝，並回到大人身邊。"},
+        {t:"拿回家給爸媽看看再喝。", s:40, fb:"告訴爸媽很好，但一開始就不要拿陌生人的東西更安全。"},
+        {t:"免費的耶，趕快喝！", s:0, fb:"危險！陌生人給的飲料可能被加了東西。"}]},
+      {who:"🧒", name:"同學小明", say:"我在路上撿到一包沒有字的粉，我們泡來喝喝看！", opts:[
+        {t:"「不要碰！我們拿去給老師。」", s:100, fb:"超棒！不碰不明粉末，交給老師處理。"},
+        {t:"「我不要喝，你自己喝。」", s:40, fb:"你拒絕了很好，但也要阻止同學，並告訴老師。"},
+        {t:"「好啊，聞起來香香的。」", s:0, fb:"不行！不知道是什麼的東西絕對不能吃喝。"}]},
+      {who:"👧", name:"好朋友", say:"大家都吃了，你不吃就不是好朋友！", opts:[
+        {t:"「真正的好朋友不會逼我做危險的事，我不要。」", s:100, fb:"說得太好了！堅定拒絕，不用怕被說不是朋友。"},
+        {t:"「我肚子痛，先去廁所。」（然後去找老師）", s:100, fb:"很聰明！找理由離開，再去找大人幫忙，也是很好的拒絕方法。"},
+        {t:"「好吧……只吃一點點。」", s:0, fb:"不要因為怕被排擠就嘗試，你的健康最重要！"}]}
+    ],
+    high: [
+      {who:"🧑‍🎓", name:"補習班學長", say:"這咖啡包超提神，考試前喝一包超有用！", opts:[
+        {t:"「我不需要，謝謝。」然後離開，並告訴家人。", s:100, fb:"很好！堅定拒絕來路不明的咖啡包，還告訴了大人。"},
+        {t:"「考完試再說吧。」", s:40, fb:"沒有馬上嘗試，但要明確拒絕，不要留下「之後再說」的機會。"},
+        {t:"「真的嗎？那給我一包。」", s:0, fb:"危險！毒品常偽裝成咖啡包，一次嘗試就可能成癮。"}]},
+      {who:"📱", name:"網友", say:"我有超好用的減肥軟糖，給我你家地址，免費寄給你！", opts:[
+        {t:"不給地址、不回覆，並把訊息給家人看。", s:100, fb:"完全正確！不給個人資料，也讓家人知道。"},
+        {t:"給學校地址就好。", s:0, fb:"學校地址也是個人資料，而且來路不明的軟糖很危險。"},
+        {t:"直接封鎖他就好。", s:40, fb:"封鎖很好，但最好也告訴家人或老師，他可能也在找別的同學。"}]},
+      {who:"🧑‍🤝‍🧑", name:"同學們", say:"聚會時大家都試了，只剩你還沒試耶！", opts:[
+        {t:"「欸，我們來玩桌遊啦！」（轉移話題）", s:100, fb:"很聰明！轉移話題是拒絕三招之一。如果他們還是一直勸你，就直接離開。"},
+        {t:"「我爸媽要來接我了，先走囉！」（離開現場）", s:100, fb:"很好！找理由離開，是最安全的方法之一。"},
+        {t:"「好吧，大家都試了應該沒事。」", s:0, fb:"「大家都這樣」不代表安全。不要因為同儕壓力冒險！"}]},
+      {who:"😎", name:"同學", say:"這電子煙是水果口味的，吸一口不會怎樣啦！", opts:[
+        {t:"「不要，電子煙在台灣是禁止的，也傷身體。」", s:100, fb:"正確！電子煙在台灣是禁止的，煙彈還可能被摻入毒品。"},
+        {t:"「我不要，但我不會跟別人說。」", s:40, fb:"你拒絕了很好，但可以讓信任的大人知道，幫助這位同學。"},
+        {t:"「水果口味應該還好吧。」", s:0, fb:"水果口味只是包裝，裡面的成分可能很危險。"}]},
+      {who:"🤫", name:"好朋友", say:"我最近在吃一種「快樂糖果」，你要幫我保密喔！", opts:[
+        {t:"關心他，並告訴信任的大人（老師、輔導老師）。", s:100, fb:"這不是背叛，是在救他！讓大人幫忙，才是真正的好朋友。"},
+        {t:"勸他不要再吃，但幫他保密。", s:40, fb:"勸他很好，但光靠你可能不夠，需要大人一起幫忙。"},
+        {t:"幫他保密，什麼都不做。", s:0, fb:"危險的秘密不能保守，他可能需要幫助。"}]}
+    ]
+  },
+
+  // 第三關：迷宮裡碰到誘惑精靈時的問題（第一個選項是正確答案，遊戲會自動打亂）
+  maze: {
+    mid: [
+      {who:"好奇心精靈", q:"陌生人給的可愛糖果，可以吃嗎？", a:["不可以，要拒絕","可以，看起來很好吃"]},
+      {who:"同儕壓力精靈", q:"大家都吃了，你也吃一顆嘛！", a:["我不要，謝謝！","好吧，只吃一顆"]},
+      {who:"免費試吃精靈", q:"免費的飲料，喝喝看！", a:["不喝來路不明的飲料","免費的不拿白不拿"]},
+      {who:"保密精靈", q:"這是我們的秘密，不要告訴大人喔！", a:["危險的秘密要告訴大人","好，我會保密"]},
+      {who:"好奇心精靈", q:"撿到沒有字的小包粉末，要怎麼做？", a:["不碰，交給大人","打開聞聞看"]},
+      {who:"免費試吃精靈", q:"飲料被打開過了，還能喝嗎？", a:["不要喝","喝一小口沒關係"]}
+    ],
+    high: [
+      {who:"只試一次精靈", q:"試一次就好，不會上癮啦！", a:["一次就可能成癮，我拒絕","一次應該沒關係"]},
+      {who:"提神精靈", q:"這包咖啡包讓你讀書更有精神！", a:["來路不明的咖啡包不碰","考試快到了，試試看"]},
+      {who:"網友誘惑精靈", q:"給我地址，寄好東西給你！", a:["不給個資，告訴家人","好啊，免費的耶"]},
+      {who:"煙霧精靈", q:"水果口味電子煙很潮喔！", a:["電子煙違法又傷身，不要","只是水果味，沒關係"]},
+      {who:"同儕壓力精靈", q:"大家都試了，只剩你沒試！", a:["轉移話題或離開","不想被排擠，只好試"]},
+      {who:"保密精靈", q:"朋友叫你幫他保密他在用不明糖果。", a:["告訴信任的大人","幫他保密"]}
+    ]
+  },
+
+  // 第三關：要收集的求助管道
+  help: [
+    {e:"👩‍🏫", n:"老師／輔導室", t:"在學校遇到困難，可以找導師或輔導室！"},
+    {e:"👨‍👩‍👧", n:"家人", t:"遇到奇怪的人或東西，一定要告訴家人！"},
+    {e:"☎️", n:"反毒專線", t:"0800-770-885「請請您，幫幫我」，24 小時免費諮詢！"},
+    {e:"👮", n:"警察 110", t:"遇到緊急危險，打 110 找警察！"}
+  ],
+
+  // Boss 戰題目（第一個選項是正確答案，遊戲會自動打亂）
+  boss: {
+    mid: [
+      {q:"陌生人給你一包包裝很可愛的糖果，你應該？", a:["不拿，並告訴家人或老師","收下帶回家","當場吃吃看","分給同學吃"]},
+      {q:"飲料離開視線，回來發現被打開過，你應該？", a:["不要再喝","喝一小口試試看","搖一搖再喝","加冰塊再喝"]},
+      {q:"下面哪一個比較安全？", a:["家人在商店買、標示完整的餅乾","沒有任何字的小包粉末","陌生人送的果凍","路上撿到的咖啡包"]},
+      {q:"有人說：「吃了這個會很開心、很有精神。」這很可能是？", a:["危險的東西，要拒絕","神奇的維他命","好吃的點心","可以放心吃的糖果"]},
+      {q:"反毒專線「請請您，幫幫我」的號碼是？", a:["0800-770-885","0800-123-456","119","1999"]},
+      {q:"有人逼你吃不明的東西，可以找誰幫忙？", a:["老師、家人或警察","不用跟任何人說","只跟同學說","自己想辦法"]},
+      {q:"拒毒撇步：「標示不明」的下一句是？", a:["不碰！","先嚐！","先聞！","帶回家！"]},
+      {q:"吃了東西後突然頭暈、想吐，應該？", a:["趕快離開，找可信任的大人幫忙","再多吃一點","自己躲起來","繼續玩"]},
+      {q:"拒毒撇步：「包裝已拆」的下一句是？", a:["當心！","沒關係！","快吃！","分享！"]},
+      {q:"壞人常把毒品偽裝成什麼樣子？", a:["可愛的糖果、果凍、咖啡包","只會是白色粉末","一定是藥丸","一看就知道的樣子"]}
+    ],
+    high: [
+      {q:"毒品會對大腦造成什麼影響？", a:["傷害記憶力和判斷力","讓人變聰明","讓人長高","完全沒有影響"]},
+      {q:"新興毒品為什麼特別危險？", a:["常混合多種成分，很難知道危險有多大","因為很好吃","因為價格很貴","因為很少見"]},
+      {q:"為什麼「只試一次」也不行？", a:["一次嘗試就可能是成癮的開始","因為會被同學笑","因為很難買到","其實一次沒關係"]},
+      {q:"很多人第一次接觸毒品，最常見的原因是？", a:["好奇","生病","肚子餓","運動"]},
+      {q:"好朋友偷偷告訴你他在用不明「糖果」，你應該？", a:["關心他，並告訴信任的大人","幫他保密","跟他一起用","在網路上公開他"]},
+      {q:"網友說要寄「減肥軟糖」給你，要你的地址，你應該？", a:["不給個資，並告訴家人","給他地址","給學校地址","先付錢再說"]},
+      {q:"持有或使用毒品，在台灣是？", a:["違法的，會受到法律處理","合法的","沒人看到就沒關係","滿 12 歲就可以"]},
+      {q:"心情不好、壓力很大時，比較好的方法是？", a:["運動、找信任的人聊聊","找刺激的東西試試","喝來路不明的飲料","一個人悶著"]},
+      {q:"反毒專線「請請您，幫幫我」的號碼是？", a:["0800-770-885","0800-123-456","119","1999"]},
+      {q:"同學給你水果口味的電子煙，你應該？", a:["拒絕，電子煙在台灣禁止，還可能摻毒品","只吸一口","水果口味所以沒關係","帶回家再說"]},
+      {q:"拒絕三招，不包括下面哪一個？", a:["勉強接受","堅定拒絕","轉移話題","找理由離開"]},
+      {q:"在聚會中飲料要怎麼保護自己？", a:["一直留在自己視線內","放在桌上就去玩","給陌生人幫忙拿","喝別人倒的就好"]}
+    ]
+  }
+};
+
+
+/* ========================= 遊戲程式 ========================= */
+const app = document.getElementById('app');
+const S = {grade:'mid', score:0, hearts:5, lvScore:[0,0,0,0], sound:true};
+let cleanup = null;
+const EMOJI_FONT='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function render(html){ if(cleanup){cleanup();cleanup=null;} app.innerHTML=html+'<canvas id="fx"></canvas>'; }
+function $(id){ return document.getElementById(id); }
+
+// 背景裝飾
+(function(){
+  const bg=$('bgfx'); const icons=['🛡️','⭐','🚫','💪','🌈','✨','❤️','🍀'];
+  let h='';
+  for(let i=0;i<40;i++) h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s"></i>`;
+  for(let i=0;i<10;i++) h+=`<span style="left:${Math.random()*95}%;animation-duration:${18+Math.random()*16}s;animation-delay:${-Math.random()*30}s">${icons[i%icons.length]}</span>`;
+  bg.innerHTML=h;
+})();
+
+const LV_COLORS=[null,['#6c5ce7','#a66cff'],['#ff7a59','#ff4f81'],['#1fa67a','#4cc3a0'],['#3a2380','#c0399b']];
+function heartsHtml(hit){
+  let h=''; for(let i=0;i<5;i++) h+= i<S.hearts?'<span>❤️</span>':`<span class="lost${hit&&i===S.hearts?' hit':''}">❤️</span>`; return h;
+}
+function hud(n,title,icon){
+  const [a,b]=LV_COLORS[n];
+  return `<div class="hud" style="--hudA:${a};--hudB:${b}"><span class="lv"><span class="emo">${icon}</span>${title}</span><span class="hearts" id="hearts">${heartsHtml()}</span><span class="scorePill" id="scoreP">⭐ <span id="score">${S.score}</span></span><span class="snd" onclick="toggleSound(this)">${S.sound?'🔊':'🔇'}</span></div>`;
+}
+function updHud(hit){ const h=$('hearts'); if(h)h.innerHTML=heartsHtml(hit); const s=$('score'); if(s)s.textContent=S.score; const p=$('scoreP'); if(p){p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');} }
+function addScore(n,lv){ S.score+=n; S.lvScore[lv]+=n; updHud(); }
+function loseHeart(){ S.hearts--; updHud(true); }
+function toggleSound(el){ S.sound=!S.sound; el.textContent=S.sound?'🔊':'🔇'; }
+function toast(msg,ms=2400){ app.querySelectorAll('.toast').forEach(t=>t.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; app.appendChild(t); setTimeout(()=>t.remove(),ms); }
+
+// 彩帶特效
+function confetti(n=140){
+  const c=$('fx'); if(!c) return; const r=app.getBoundingClientRect(); c.width=r.width; c.height=r.height; const x=c.getContext('2d');
+  const cols=['#ff4f81','#ffd166','#6c5ce7','#22b573','#4cc9f0','#ff9a6b'];
+  const ps=Array.from({length:n},()=>({x:r.width/2+(Math.random()-.5)*200,y:r.height*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:6+Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  let f=0; (function tick(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();}); if(++f<160 && $('fx')===c) requestAnimationFrame(tick); else x.clearRect(0,0,c.width,c.height); })();
+}
+
+// 音效
+let actx=null;
+function beep(type){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const seq = {ok:[[660,.08],[880,.12]], bad:[[220,.18],[160,.22]], win:[[523,.1],[659,.1],[784,.1],[1046,.3]], hit:[[300,.06],[600,.08]], pick:[[784,.06],[1046,.06],[1318,.12]], boom:[[120,.25]]}[type]||[[440,.1]];
+    let t=actx.currentTime;
+    seq.forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type==='bad'||type==='boom'?'sawtooth':(type==='pick'?'triangle':'square');o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d;});
+  }catch(e){}
+}
+
+/* ---------- 開始畫面 ---------- */
+function showTitle(){
+  S.score=0; S.lvScore=[0,0,0,0];
+  render(`<div class="center titleWrap">
+    <div class="heroStage">
+      <span class="deco x" style="left:18%;top:40px">☕</span><span class="deco x" style="left:28%;top:90px;animation-delay:.5s">🍬</span>
+      <span class="deco x" style="right:28%;top:90px;animation-delay:1s">🍮</span><span class="deco x" style="right:18%;top:40px;animation-delay:1.5s">💨</span>
+      <span class="hero">🦸</span><span class="shield">🛡️</span>
+    </div>
+    <h1 class="bigTitle">拒毒小勇士</h1>
+    <div class="story"><p style="margin:4px 0">「迷幻組織」把危險的東西偽裝成零食和飲料，藏在我們身邊！<br>學會<b>認出毒品、勇敢拒絕、找人幫忙</b>，打倒迷幻大魔王！</p></div>
+    <div class="gradeBtns">
+      <button class="gradeCard mid" onclick="start('mid')"><span class="emo">🌱</span><b>中年級</b><span>三、四年級</span></button>
+      <button class="gradeCard high" onclick="start('high')"><span class="emo">🔥</span><b>高年級</b><span>五、六年級</span></button>
+    </div>
+    <div class="route"><span>🔍 偽裝識破</span>➜<span>🙅 拒絕三招</span>➜<span>🧭 求助迷宮</span>➜<span>👹 魔王戰</span></div>
+  </div>`);
+}
+function start(g){ S.grade=g; intro(1); }
+
+/* ---------- 關卡介紹 ---------- */
+const LV = [
+  null,
+  {name:"偽裝識破", icon:"🔍", ic:"#c9bdff", desc:"壞人會把毒品偽裝成咖啡包、果凍、糖果……<br>找出所有<b>可疑的東西</b>！點錯安全的東西會扣一顆愛心。", go:()=>level1()},
+  {name:"拒絕三招", icon:"🙅", ic:"#ffc2b0", desc:"有人想給你危險的東西，你要怎麼回答？<br>記住拒絕三招：<b>堅定拒絕、轉移話題、找理由離開</b>，然後告訴大人！", go:()=>level2()},
+  {name:"求助迷宮", icon:"🧭", ic:"#b5ecd5", desc:"<b>按住方向鍵</b>或 <b>WASD</b> 移動，收集 4 個<b>求助管道</b>，再走到出口 🚪。<br>小心路上的誘惑精靈 👾，碰到要答對問題才能脫身！", go:()=>level3()},
+  {name:"迷幻大魔王", icon:"👹", ic:"#ffb3d9", desc:"用你學到的知識當武器！<br>答對就能攻擊魔王，答錯會被魔王反擊。", go:()=>boss()}
+];
+function intro(n){
+  const L=LV[n];
+  render(`<div class="center pop">
+    <div class="introIcon" style="--ic:${L.ic}">${L.icon}</div>
+    <span class="lvTag">${n<4?'第 '+n+' 關':'最終關'}</span>
+    <h2 style="font-size:44px">${L.name}</h2>
+    <div class="descBox"><p style="margin:0">${L.desc}</p></div>
+    <button class="btn big" id="go">出發！</button>
+  </div>`);
+  $('go').onclick=L.go;
+}
+function fail(n){
+  beep('bad');
+  render(`<div class="center pop" style="padding-top:70px">
+    <div class="introIcon" style="--ic:#ffc9c9">💔</div><h2 style="font-size:40px">愛心用完了！</h2>
+    <p>沒關係，勇士再挑戰一次一定可以！</p><br>
+    <button class="btn big" id="retry">再試一次</button></div>`);
+  $('retry').onclick=()=>{ S.score-=S.lvScore[n-1]; S.lvScore[n-1]=0; LV[n].go(); };
+}
+function levelClear(n, extra=''){
+  beep('win');
+  render(`<div class="center pop" style="padding-top:30px">
+    <div class="medal">${n<4?'🏅':'🏆'}</div><h2 style="font-size:44px">${n<4?'第 '+n+' 關':'最終關'}「${LV[n].name}」過關！</h2>
+    <div class="statRow"><div class="stat">本關得分<b>${S.lvScore[n-1]}</b></div><div class="stat">總分<b>${S.score}</b></div></div>
+    ${extra}<br>
+    <button class="btn big" id="next">${n<4?'前往下一關 ➜':'看結果 ➜'}</button></div>`);
+  setTimeout(()=>confetti(),150);
+  $('next').onclick=()=> n<4 ? intro(n+1) : ending();
+}
+
+/* ---------- 第一關 ---------- */
+function level1(){
+  S.hearts=5;
+  const pool=DATA.disguise[S.grade];
+  const items=shuffle([...pool.bad.map(x=>({...x,bad:true})),...pool.good.map(x=>({...x,bad:false}))]);
+  const total=pool.bad.length; let found=0, done=false;
+  render(hud(1,'第一關：偽裝識破','🔍')+`
+    <div style="display:flex;justify-content:space-between;font-size:19px"><span>找出 <b>${total}</b> 個可疑物品！</span><span>已找到 <b id="cnt">0</b> / ${total}</span></div>
+    <div class="progress"><div id="pg" style="width:0"></div></div>
+    <div class="grid">${items.map((it,i)=>`<div class="card" data-i="${i}" style="animation-delay:${i*.05}s"><div class="badge">${it.e}</div><div class="nm">${it.n}</div></div>`).join('')}</div>
+    <div class="feedback" id="fb">👆 點一點你覺得<b>可疑</b>的東西！</div>
+    <div class="tips"><span class="tip">標示不明，不碰！</span><span class="tip">包裝已拆，當心！</span><span class="tip">身體不適，快閃！</span></div>`);
+  const fb=$('fb');
+  app.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+    if(done||c.classList.contains('found')||c.classList.contains('wrong'))return;
+    const it=items[+c.dataset.i];
+    if(it.bad){ found++; c.classList.add('found'); c.insertAdjacentHTML('beforeend','<span class="stamp">可疑！</span>'); addScore(10,0); beep('ok');
+      fb.className='feedback ok'; fb.textContent='✔ '+it.why; $('cnt').textContent=found; $('pg').style.width=(found/total*100)+'%';
+      if(found===total){ done=true; addScore(S.hearts*5,0); setTimeout(()=>levelClear(1,`<p>剩下 ${S.hearts} 顆愛心，加分 ${S.hearts*5}！</p>`),1600); }
+    } else { loseHeart(); c.classList.add('wrong'); c.insertAdjacentHTML('beforeend','<span class="stamp">安全</span>'); beep('bad');
+      fb.className='feedback bad'; fb.textContent='✘ 這個是安全的！'+it.why;
+      if(S.hearts<=0){ done=true; setTimeout(()=>fail(1),1400); }
+    }
+  });
+}
+
+/* ---------- 第二關 ---------- */
+function level2(){
+  const list=DATA.refuse[S.grade]; let idx=0;
+  function show(){
+    const sc=list[idx]; const opts=shuffle(sc.opts);
+    render(hud(2,'第二關：拒絕三招','🙅')+`
+      <div class="dots">${list.map((_,i)=>`<i class="${i<idx?'done':i===idx?'on':''}"></i>`).join('')}</div>
+      <div class="scene"><div class="avatar"><div class="face">${sc.who}</div><b>${sc.name}</b></div><div class="bubble">${sc.say}</div></div>
+      <p style="margin:4px 0"><b>你會怎麼回應？</b></p>
+      <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${o.t}</span></button>`).join('')}</div>
+      <div class="feedback" id="fb" style="display:none"></div>
+      <div class="center"><button class="btn alt" id="nx" style="display:none">${idx<list.length-1?'下一個情境 ➜':'完成第二關 ➜'}</button></div>`);
+    const btns=[...app.querySelectorAll('.opt')], fb=$('fb');
+    btns.forEach(b=>b.onclick=()=>{
+      const o=opts[+b.dataset.i];
+      btns.forEach((bb,j)=>{ bb.disabled=true; if(opts[j].s===100)bb.classList.add('best'); });
+      b.classList.add(o.s===100?'best':o.s>0?'okish':'no');
+      fb.style.display='block'; fb.className='feedback pop '+(o.s===100?'ok':o.s>0?'mid':'bad');
+      fb.textContent=(o.s===100?'🌟 ':o.s>0?'🤔 ':'❌ ')+o.fb;
+      addScore(o.s===100?20:o.s>0?8:0,1); beep(o.s===100?'ok':o.s>0?'hit':'bad');
+      $('nx').style.display='inline-block';
+    });
+    $('nx').onclick=()=>{ idx++; idx<list.length?show():levelClear(2); };
+  }
+  show();
+}
+
+/* ---------- 第三關：迷宮（平滑移動） ---------- */
+function level3(){
+  S.hearts=5;
+  const COLS=21, ROWS=13, CS=40, W=COLS*CS, H=ROWS*CS, DPR=Math.min(2,window.devicePixelRatio||1);
+  const PSPEED=6.5, ESPEED=S.grade==='mid'?2.3:2.9;   // 每秒幾格
+  render(hud(3,'第三關：求助迷宮','🧭')+`
+    <div class="mazeBar"><div class="helpSlots"><b>求助管道：</b>${DATA.help.map((h,i)=>`<div class="slot" id="slot${i}" title="${h.n}"><span>${h.e}</span></div>`).join('')}</div>
+    <span class="small">按住方向鍵或 WASD 移動　碰到 👾 要答題</span></div>
+    <div class="mazeWrap"><canvas id="cv" style="width:${W}px"></canvas></div>
+    <div class="pad"><button data-d="L">⬅️</button><button data-d="U">⬆️</button><button data-d="D">⬇️</button><button data-d="R">➡️</button></div>`);
+  const cv=$('cv'), ctx=cv.getContext('2d');
+  cv.width=W*DPR; cv.height=H*DPR;
+
+  // 產生迷宮
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill(1));
+  (function carve(x,y){ g[y][x]=0; for(const [dx,dy] of shuffle([[2,0],[-2,0],[0,2],[0,-2]])){ const nx=x+dx,ny=y+dy; if(nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&g[ny][nx]===1){ g[y+dy/2][x+dx/2]=0; carve(nx,ny);} } })(1,1);
+  for(let k=0;k<30;k++){ const x=1+Math.floor(Math.random()*(COLS-2)), y=1+Math.floor(Math.random()*(ROWS-2)); if(g[y][x]===1 && ((g[y][x-1]===0&&g[y][x+1]===0)||(g[y-1][x]===0&&g[y+1][x]===0))) g[y][x]=0; }
+  const isOpen=(x,y)=>g[y]&&g[y][x]===0;
+  const open=[]; for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++) if(!g[y][x]) open.push({x,y});
+  const EXIT={x:COLS-2,y:ROWS-2};
+  const far=(c,list,d)=>list.every(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y)>=d);
+
+  const mk=(x,y)=>({cx:x,cy:y,px:x,py:y,tx:x,ty:y,dx:0,dy:0,moving:false,face:1});
+  const P=mk(1,1);
+  const taken=[{x:1,y:1},EXIT]; const items=[];
+  for(const h of DATA.help){ let c,tries=0; do{ c=open[Math.floor(Math.random()*open.length)]; tries++; }while(!far(c,taken,tries<300?7:3)); taken.push(c); items.push({...h,x:c.x,y:c.y,got:false}); }
+  const enemies=[]; const nEn=S.grade==='mid'?3:4;
+  const ECOL=['#b26bff','#ff5fa2','#4cc9f0','#ffb703'];
+  for(let i=0;i<nEn;i++){ let c; do{ c=open[Math.floor(Math.random()*open.length)]; }while(!far(c,[{x:1,y:1}],8)); const e=mk(c.x,c.y); e.col=ECOL[i]; e.ph=Math.random()*6; enemies.push(e); }
+  const qs=shuffle(DATA.maze[S.grade]); let qi=0;
+  let paused=false, inv=0, ended=false;
+  const parts=[];
+
+  // 預先畫好靜態地圖
+  const bg=document.createElement('canvas'); bg.width=W*DPR; bg.height=H*DPR;
+  (function(){
+    const b=bg.getContext('2d'); b.setTransform(DPR,0,0,DPR,0,0);
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      if(g[y][x]) continue;
+      b.fillStyle=(x+y)%2?'#f3efff':'#ebe5ff'; b.fillRect(x*CS,y*CS,CS,CS);
+      b.fillStyle='rgba(108,92,231,.08)'; b.fillRect(x*CS,y*CS+CS-2,CS,2);
+      if(Math.random()<.12){ b.font=`12px ${EMOJI_FONT}`; b.globalAlpha=.55; b.fillText(['🌼','🌸','🍀','✨'][Math.floor(Math.random()*4)],x*CS+6+Math.random()*20,y*CS+14+Math.random()*20); b.globalAlpha=1; }
+    }
+    // 牆壁陰影
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++) if(g[y][x]&&isOpen(x,y+1)){ b.fillStyle='rgba(40,25,110,.18)'; b.fillRect(x*CS,(y+1)*CS,CS,8); }
+    // 牆壁方塊（立體）
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      if(!g[y][x]) continue;
+      const X=x*CS, Y=y*CS;
+      b.fillStyle='#4636b8'; b.beginPath(); b.roundRect(X+1,Y+4,CS-2,CS-4,9); b.fill();
+      const gr=b.createLinearGradient(0,Y,0,Y+CS-6); gr.addColorStop(0,'#9d8cff'); gr.addColorStop(1,'#6c5ce7');
+      b.fillStyle=gr; b.beginPath(); b.roundRect(X+1,Y+1,CS-2,CS-7,9); b.fill();
+      b.fillStyle='rgba(255,255,255,.35)'; b.beginPath(); b.roundRect(X+6,Y+5,CS-14,5,3); b.fill();
+    }
+  })();
+
+  // 輸入：按住移動，最後按的方向優先
+  const held=[]; let queued=null;
+  const DIRS={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]};
+  const KEYMAP={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',a:'L',d:'R',w:'U',s:'D',A:'L',D:'R',W:'U',S:'D'};
+  const press=k=>{ const i=held.indexOf(k); if(i>=0) held.splice(i,1); held.push(k); queued=k; };
+  const release=k=>{ const i=held.indexOf(k); if(i>=0) held.splice(i,1); };
+  const kd=e=>{ const k=KEYMAP[e.key]; if(!k) return; e.preventDefault(); if(!e.repeat) press(k); };
+  const ku=e=>{ const k=KEYMAP[e.key]; if(k) release(k); };
+  const blur=()=>{ held.length=0; };
+  window.addEventListener('keydown',kd); window.addEventListener('keyup',ku); window.addEventListener('blur',blur);
+  app.querySelectorAll('.pad button').forEach(b=>{
+    const k=b.dataset.d;
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); press(k); });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>release(k)));
+  });
+
+  function playerDir(){
+    const cand=[]; if(queued) cand.push(queued); for(let i=held.length-1;i>=0;i--) cand.push(held[i]);
+    queued=null;
+    for(const k of cand){ const [dx,dy]=DIRS[k]; if(isOpen(P.cx+dx,P.cy+dy)) return [dx,dy]; }
+    return null;
+  }
+  function enemyDir(e){
+    const dirs=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>isOpen(e.cx+dx,e.cy+dy));
+    const fwd=dirs.find(([dx,dy])=>dx===e.dx&&dy===e.dy);
+    const noBack=dirs.filter(([dx,dy])=>!(dx===-e.dx&&dy===-e.dy));
+    if(fwd&&Math.random()<.65) return fwd;
+    return noBack.length?noBack[Math.floor(Math.random()*noBack.length)]:dirs[0];
+  }
+  // 帶著剩餘距離移動，經過格子時不會停頓
+  function stepEntity(e,spd,dt,choose,arrive){
+    let dist=spd*dt, guard=0;
+    while(dist>0 && guard++<4){
+      if(!e.moving){ const d=choose(e); if(!d) break; e.dx=d[0]; e.dy=d[1]; e.tx=e.cx+d[0]; e.ty=e.cy+d[1]; e.moving=true; if(d[0]) e.face=d[0]; }
+      const rem=Math.abs(e.tx-e.px)+Math.abs(e.ty-e.py);
+      if(dist>=rem){ e.px=e.tx; e.py=e.ty; e.cx=e.tx; e.cy=e.ty; e.moving=false; dist-=rem; if(arrive) arrive(); if(paused||ended) break; }
+      else { e.px+=Math.sign(e.tx-e.px)*dist; e.py+=Math.sign(e.ty-e.py)*dist; dist=0; }
+    }
+  }
+  function burst(x,y,cols,n=18){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=60+Math.random()*140; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.7+Math.random()*.4,max:1.1,c:cols[i%cols.length],r:2+Math.random()*3}); } }
+
+  function arrived(){
+    items.forEach((it,i)=>{ if(!it.got&&it.x===P.cx&&it.y===P.cy){ it.got=true; addScore(10,2); beep('pick'); toast(it.e+' '+it.n+'：'+it.t,3400); $('slot'+i).classList.add('got'); burst(it.x*CS+CS/2,it.y*CS+CS/2,['#ffd166','#ff9a6b','#fff']); if(items.every(t=>t.got)) burst(EXIT.x*CS+CS/2,EXIT.y*CS+CS/2,['#22b573','#ffd166'],30); } });
+    if(P.cx===EXIT.x&&P.cy===EXIT.y){
+      if(items.every(i=>i.got)){ ended=true; addScore(S.hearts*5,2); burst(P.px*CS+CS/2,P.py*CS+CS/2,['#22b573','#ffd166','#6c5ce7'],40); setTimeout(()=>levelClear(3,`<p>你收集了全部求助管道：老師、家人、反毒專線 0800-770-885、警察 110！</p>`),700); }
+      else toast('🔒 還有求助管道沒收集到喔！');
+    }
+  }
+  function meet(e){
+    paused=true; held.length=0; queued=null; beep('hit');
+    const q=qs[qi++%qs.length]; const ans=shuffle(q.a.map((t,i)=>({t,ok:i===0})));
+    const ov=document.createElement('div'); ov.className='overlay';
+    ov.innerHTML=`<div class="modal pop"><span class="mon">👾</span><h2>${q.who}出現了！</h2><p style="font-size:23px">「${q.q}」</p>
+      <div class="opts">${ans.map((a,i)=>`<button class="opt" data-i="${i}">${a.t}</button>`).join('')}</div><div id="mfb"></div></div>`;
+    app.appendChild(ov);
+    ov.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const a=ans[+b.dataset.i]; ov.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      if(a.ok){ b.classList.add('best'); addScore(10,2); beep('ok'); ov.querySelector('#mfb').innerHTML='<p style="color:#22b573"><b>答對了！精靈被你趕跑了！</b></p>'; }
+      else { b.classList.add('no'); loseHeart(); beep('bad'); ov.querySelector('#mfb').innerHTML=`<p style="color:#e5484d"><b>答錯了！正確的做法是：${q.a[0]}</b></p>`; }
+      setTimeout(()=>{ ov.remove();
+        burst(e.px*CS+CS/2,e.py*CS+CS/2,[e.col,'#fff'],22);
+        let c; do{ c=open[Math.floor(Math.random()*open.length)]; }while(!far(c,[{x:P.cx,y:P.cy}],8));
+        Object.assign(e,mk(c.x,c.y),{col:e.col,ph:e.ph});
+        inv=performance.now()+1500; paused=false; last=performance.now();
+        if(S.hearts<=0){ ended=true; fail(3); }
+      }, a.ok?1100:2300);
+    });
+  }
+
+  let last=performance.now(), raf;
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    if(!paused&&!ended){
+      // 移動中按反方向，馬上回頭
+      if(P.moving&&held.length){ const [dx,dy]=DIRS[held[held.length-1]]; if(dx===-P.dx&&dy===-P.dy){ P.tx=P.cx; P.ty=P.cy; P.cx=P.tx-dx; P.cy=P.ty-dy; P.dx=dx; P.dy=dy; if(dx) P.face=dx; } }
+      stepEntity(P,PSPEED,dt,playerDir,arrived);
+      enemies.forEach(e=>stepEntity(e,ESPEED,dt,enemyDir,null));
+      if(!paused&&!ended&&now>inv) for(const e of enemies){ if(Math.hypot(e.px-P.px,e.py-P.py)<.6){ meet(e); break; } }
+      if(P.moving&&Math.random()<.25) parts.push({x:P.px*CS+CS/2-P.dx*12,y:P.py*CS+CS-8,vx:(Math.random()-.5)*20,vy:-10,life:.4,max:.4,c:'#cfc4ff',r:3});
+    }
+    for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.94; p.vy*=.94; if(p.life<=0) parts.splice(i,1); }
+    draw(now);
+    raf=requestAnimationFrame(frame);
+  }
+
+  function emoji(ch,x,y,size,flip){
+    ctx.save(); ctx.translate(x,y); if(flip) ctx.scale(-1,1);
+    ctx.fillStyle='#000'; ctx.font=`${size}px ${EMOJI_FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ch,0,0); ctx.restore();
+  }
+  function shadow(x,y,w){ ctx.fillStyle='rgba(30,20,80,.22)'; ctx.beginPath(); ctx.ellipse(x,y,w,w*.32,0,0,7); ctx.fill(); }
+  function draw(t){
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.drawImage(bg,0,0,W,H);
+    const all=items.every(i=>i.got);
+    // 出口
+    const ex=EXIT.x*CS+CS/2, ey=EXIT.y*CS+CS/2;
+    if(all){ const r=18+Math.sin(t/200)*4; const gr=ctx.createRadialGradient(ex,ey,2,ex,ey,r+10); gr.addColorStop(0,'rgba(255,230,120,.9)'); gr.addColorStop(1,'rgba(255,230,120,0)'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(ex,ey,r+10,0,7); ctx.fill(); }
+    ctx.globalAlpha=all?1:.45; emoji('🚪',ex,ey,30); ctx.globalAlpha=1;
+    if(!all) emoji('🔒',ex+11,ey+10,14);
+    // 求助道具
+    items.forEach((it,i)=>{ if(it.got) return; const x=it.x*CS+CS/2, y=it.y*CS+CS/2, bob=Math.sin(t/300+i)*3;
+      const pr=14+((t/18+i*20)%22); ctx.strokeStyle=`rgba(246,185,59,${1-(pr-14)/22})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,pr,0,7); ctx.stroke();
+      const gr=ctx.createRadialGradient(x,y,2,x,y,18); gr.addColorStop(0,'rgba(255,240,180,1)'); gr.addColorStop(1,'rgba(255,210,100,0)'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,18,0,7); ctx.fill();
+      shadow(x,y+15,10); emoji(it.e,x,y+bob-2,26);
+      if(Math.floor(t/120+i)%9===0){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x+10,y-12+bob,2,0,7); ctx.fill(); } });
+    // 誘惑精靈
+    enemies.forEach(e=>{ const x=e.px*CS+CS/2, y=e.py*CS+CS/2, wob=Math.sin(t/180+e.ph);
+      const gr=ctx.createRadialGradient(x,y,2,x,y,22); gr.addColorStop(0,e.col+'aa'); gr.addColorStop(1,e.col+'00'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,22,0,7); ctx.fill();
+      shadow(x,y+16,11-wob); ctx.save(); ctx.translate(x,y-3+wob*3); ctx.rotate(wob*.12); emoji('👾',0,0,28,e.dx<0); ctx.restore(); });
+    // 粒子
+    parts.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life/p.max); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }); ctx.globalAlpha=1;
+    // 玩家
+    const x=P.px*CS+CS/2, y=P.py*CS+CS/2; const walk=P.moving?Math.abs(Math.sin(t/70))*4:Math.sin(t/400)*1.5;
+    const blink=now=>now<inv && Math.floor(now/90)%2;
+    shadow(x,y+16,12);
+    ctx.globalAlpha=blink(t)?.35:1;
+    ctx.save(); ctx.translate(x,y-2-walk); if(P.moving) ctx.scale(1+walk*.01,1-walk*.012); emoji('🦸',0,0,30,P.face<0); ctx.restore();
+    ctx.globalAlpha=1;
+    // 聚光效果
+    const vg=ctx.createRadialGradient(x,y,90,x,y,520); vg.addColorStop(0,'rgba(20,10,60,0)'); vg.addColorStop(1,'rgba(20,10,60,.28)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  }
+  raf=requestAnimationFrame(frame);
+  cleanup=()=>{ cancelAnimationFrame(raf); window.removeEventListener('keydown',kd); window.removeEventListener('keyup',ku); window.removeEventListener('blur',blur); };
+}
+
+/* ---------- 魔王戰 ---------- */
+function boss(){
+  S.hearts=5; let hp=100; const dmg=S.grade==='mid'?15:13;
+  let qs=shuffle(DATA.boss[S.grade]), qi=0, busy=false, combo=0;
+  let stars=''; for(let i=0;i<30;i++) stars+=`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${Math.random()*2.5}s"></i>`;
+  render(hud(4,'最終關：迷幻大魔王','👹')+`
+    <div class="arena" id="arena">${stars}
+      <div class="hpWrap">迷幻大魔王　<span id="hpt">HP 100</span><div class="hpbar"><div id="hp" style="width:100%"></div></div></div>
+      <div class="combo" id="combo"></div>
+      <div class="ftr me"><span class="emo" id="me">🦸</span><div class="shadow"></div><span class="nameTag">拒毒小勇士</span></div>
+      <div class="ftr bs"><span class="emo" id="bs">👹</span><div class="shadow"></div><span class="nameTag">迷幻大魔王</span></div>
+    </div>
+    <div id="qa"></div>`);
+  const qa=$('qa'), arena=$('arena');
+  const fx=(cls,html)=>{ const d=document.createElement('div'); d.className=cls; d.innerHTML=html||''; arena.appendChild(d); setTimeout(()=>d.remove(),1000); return d; };
+  const shake=el=>{ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+  function ask(){
+    if(qi>=qs.length){ qs=shuffle(qs); qi=0; }
+    const q=qs[qi++]; const ans=shuffle(q.a.map((t,i)=>({t,ok:i===0}))); busy=false;
+    qa.innerHTML=`<div class="qbox pop">❓ ${q.q}</div><div class="opts4">${ans.map((a,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${a.t}</span></button>`).join('')}</div><div class="feedback" id="fb" style="margin-top:10px;display:none"></div>`;
+    qa.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(busy) return; busy=true;
+      const a=ans[+b.dataset.i]; qa.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true; if(ans[j].ok)x.classList.add('best');});
+      const fb=$('fb'); fb.style.display='block';
+      if(a.ok){
+        combo++; const d=dmg+(combo>=3?5:0);
+        fx('shot','✨'); beep('hit');
+        setTimeout(()=>{ hp=Math.max(0,hp-d); fx('flash'); shake($('bs')); beep('boom');
+          const n=fx('dmg','-'+d); n.style.right='16%'; n.style.top='70px';
+          $('hp').style.width=hp+'%'; $('hpt').textContent='HP '+hp; },430);
+        addScore(20+(combo>=3?5:0),3);
+        $('combo').textContent=combo>=3?`🔥 ${combo} 連擊！`:'';
+        fb.className='feedback ok pop'; fb.textContent=`💥 答對了！對魔王造成 ${d} 點傷害！`+(combo>=3?`（${combo} 連擊加成）`:'');
+      } else {
+        combo=0; $('combo').textContent=''; b.classList.add('no');
+        fx('shotB','🌀');
+        setTimeout(()=>{ loseHeart(); fx('flash red'); shake($('me')); beep('bad'); },430);
+        fb.className='feedback bad pop'; fb.textContent='😵 魔王反擊！正確答案是：'+q.a[0];
+      }
+      setTimeout(()=>{
+        if(hp<=0){ $('bs').textContent='💫'; $('bs').style.animation='none'; addScore(S.hearts*10,3); confetti(80); setTimeout(()=>levelClear(4,`<p>迷幻大魔王被打倒了！剩下 ${S.hearts} 顆愛心，加分 ${S.hearts*10}！</p>`),1100); }
+        else if(S.hearts<=0) fail(4);
+        else ask();
+      }, a.ok?1400:2500);
+    });
+  }
+  ask();
+}
+
+/* ---------- 結局與證書 ---------- */
+function ending(){
+  const max = S.grade==='mid'?400:470;
+  const r=S.score/max; const st=r>=.8?3:r>=.55?2:1;
+  render(`<div class="center pop" style="padding-top:10px">
+    <div class="medal">🏆</div>
+    <h1 class="bigTitle" style="font-size:52px">恭喜成為拒毒小勇士！</h1>
+    <div class="stars">${[0,1,2].map(i=>`<span class="${i<st?'':'off'}" style="animation-delay:${.3+i*.25}s">⭐</span>`).join('')}</div>
+    <div class="statRow"><div class="stat">總分<b>${S.score}</b></div></div>
+    <div class="story" style="max-width:720px"><p style="margin:4px 0">記住：<b>標示不明不碰、包裝已拆當心、身體不適快閃</b><br>遇到困難找老師、家人，或打 <b>0800-770-885（請請您，幫幫我）</b></p></div>
+    <p><b>輸入你的名字，印出反毒小尖兵證書：</b></p>
+    <input class="name" id="nm" maxlength="12" placeholder="你的名字"><br>
+    <button class="btn" id="pr">🖨️ 列印證書</button>
+    <button class="btn alt" onclick="showTitle()">🔄 再玩一次</button>
+  </div>`);
+  setTimeout(()=>confetti(180),200);
+  $('pr').onclick=()=>{
+    const nm=$('nm').value.trim();
+    if(!nm){ toast('請先輸入名字喔！'); return; }
+    const d=new Date();
+    $('cert').innerHTML=`<div class="cert">
+      <div style="font-size:70px;font-family:${EMOJI_FONT}">🛡️🏅</div>
+      <h1>反毒小尖兵證書</h1>
+      <div class="nm">${nm.replace(/[<>&]/g,'')}</div>
+      <p>完成「拒毒小勇士」全部關卡，獲得 <b>${S.score}</b> 分 ${'⭐'.repeat(st)}</p>
+      <p>學會了認出偽裝毒品、勇敢拒絕誘惑、主動尋求協助，<br>特頒此證，以資鼓勵。</p>
+      <p style="margin-top:30px">中華民國 ${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日</p></div>`;
+    window.print();
+  };
+}
+
+showTitle();
+</script>
+</body>
+</html>
