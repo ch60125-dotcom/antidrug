@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反毒博物館</title>
+<meta name="claude:search" content="給國小學生逛的互動反毒博物館。操作一隻石虎走過六個彩色展廳，點展品看偽裝毒品、身體危害、拒絕技巧、法律與求助電話，玩小遊戲收集 11 個印章並拿到參觀證書。橫向捲軸的插畫風網頁，也可稱為反毒宣導遊戲、線上博物館。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f2544;--paper:#fff8e8;--red:#d93a3a;--sun:#ffd05a;--teal:#1d8794}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--ink);font:17px/1.65 Huninn,"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:6px 16px;background:#fff}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--ink);color:#fff}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:400;flex:1;white-space:nowrap}
+header button{background:#39406a;color:#fff;white-space:nowrap}
+header #home{background:#39406a;color:#fff;text-decoration:none;border-radius:14px;min-height:44px;padding:8px 14px;white-space:nowrap}
+header #book{background:var(--sun);color:var(--ink)}
+#stage{position:relative;flex:1;overflow:hidden;background:#f6bd3b;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#world{position:absolute;left:0;bottom:0;overflow:visible;transform-origin:0 100%;will-change:transform}
+#world text{font-family:inherit;text-anchor:middle}
+.ex{cursor:pointer;outline:none}
+.ex .halo{opacity:0;transition:opacity .2s}
+.ex:hover .halo,.ex:focus-visible .halo,.ex.near .halo{opacity:1}
+.ex .seal{display:none}.ex.done .seal{display:inline}
+#cat{position:absolute;left:0;bottom:0;pointer-events:none;will-change:transform}
+#cat svg{display:block;width:100%;height:100%;overflow:visible}
+.leg,.tail{transform-box:fill-box;transform-origin:50% 0}
+.tail{transform-origin:100% 100%;animation:wag 1.6s ease-in-out infinite alternate}
+.walk .leg{animation:step .32s linear infinite alternate}.walk .leg.b{animation-direction:alternate-reverse}
+@keyframes step{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes wag{to{transform:rotate(9deg)}}
+#tip{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:3px 18px;font-size:16px;width:max-content;max-width:94%;text-align:center;pointer-events:none}
+nav{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--ink)}
+nav .go{background:var(--sun);font-size:22px;width:60px;padding:0;flex:none;touch-action:none}
+#rooms{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+#rooms button{flex:1 0 auto;background:#39406a;color:#fff;padding:6px 10px}
+#rooms button[aria-current=true]{background:#fff;color:var(--ink)}
+@media(max-width:480px){h1{font-size:18px}header #home{padding:9px 9px;font-size:15px}header{padding:8px 10px;gap:6px}header button{padding:6px 11px}nav{flex-wrap:wrap}#rooms{order:-1;flex:1 0 100%}nav .go{flex:1}}
+</style>
+<header><a id="home" href="../">回首頁</a><h1>反毒博物館</h1><button id="about">給老師</button><button id="book">印章 <span id="n">0</span>/11</button></header>
+<main id="stage"><svg id="world" xmlns="http://www.w3.org/2000/svg" aria-label="博物館展廳"></svg>
+<div id="cat" aria-hidden="true"></div><div id="tip" role="status">按 ← → 走路，點展品就能參觀</div></main>
+<nav aria-label="展廳"><button class="go" id="left" aria-label="往左走">◀</button><div id="rooms"></div><button class="go" id="right" aria-label="往右走">▶</button></nav>
+
+<style>
+dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:24px;padding:0;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#1f2544c9}
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 24px;background:var(--c,#f6bd3b)}
+.top h2{margin:0;font-size:27px;line-height:1.2;font-weight:400;flex:1}
+#shut{background:var(--ink);color:#fff}
+#in{padding:18px 24px 26px}
+#in p{margin:0 0 12px}#in h3{font-size:21px;font-weight:400;margin:0 0 4px}
+.big{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.card{background:#fff;padding:10px;text-align:center;line-height:1.35}
+.card svg{width:84px;height:84px;display:block;margin:0 auto 4px}
+.card.on{background:var(--ink);color:#fff}.card.seen:not(.on){background:#ffe7a6}
+.note{background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;margin:14px 0 0;min-height:84px}
+.note b{color:var(--sun);font-weight:400;font-size:20px;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.panel{background:#fff;border-radius:18px;padding:16px 18px}.panel svg{width:96px;height:96px;float:right}
+.panel ul{margin:6px 0 0;padding-left:1.2em}
+.pick{display:grid;gap:10px;margin-top:12px}.pick.h{grid-template-columns:1fr 1fr}
+.pick button{background:#fff;text-align:left;padding:12px 18px;font-size:18px}.pick.h button{text-align:center;font-size:20px}
+.pick button.y{background:#1d8794;color:#fff}.pick button.x{background:#f3c4bd}
+.pick button:disabled{cursor:default;opacity:1}
+.next{background:var(--red);color:#fff;font-size:20px;padding:8px 28px;margin-top:14px}
+.scene{display:flex;gap:18px;align-items:center;background:#fff;border-radius:18px;padding:16px 20px}
+.scene svg{width:120px;height:120px;flex:none}.scene p{margin:0!important;font-size:21px;line-height:1.5}
+.count{font-size:16px;margin:0 0 8px}
+.lv{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:10px 16px 10px 10px;margin-bottom:8px}
+.lv strong{font-weight:400;font-size:21px;background:var(--ink);color:#fff;border-radius:12px;text-align:center;padding:10px 0}
+.tel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tel .panel strong{display:block;font-weight:400;font-size:34px;line-height:1.2;color:var(--red);white-space:nowrap}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+ol.steps li{counter-increment:s;background:#fff;border-radius:16px;padding:12px 16px 12px 62px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:34px;height:34px;line-height:34px;border-radius:50%;background:var(--red);color:#fff;text-align:center;font-size:20px}
+.fig{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px}.fig>svg{width:100%;max-height:380px}
+.fig .card{min-height:52px;font-size:18px}.fig .grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));align-content:start}
+.spot{opacity:.35}.spot.on{opacity:1}
+.meter{height:30px;border-radius:15px;background:#e9dfc6;overflow:hidden}.meter i{display:block;height:100%;background:var(--teal);transition:width .5s}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stamps button{border:3px dashed #b9ad92;background:none;min-height:72px;line-height:1.35}.stamps .got{border:3px solid var(--red);color:var(--red);background:#fff}
+#who{width:100%;max-width:300px;min-height:48px;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;font-size:20px;background:#fff}
+.cert{margin-top:16px;background:#fff;border:10px double var(--red);border-radius:12px;padding:24px 18px;text-align:center}
+.cert h3{font-size:34px!important;color:var(--red)}.cert .nm{font-size:36px;line-height:1.3;overflow-wrap:anywhere}.cert svg{width:130px;height:130px}
+a{color:#a32222}
+@media(max-width:480px){.top{padding-left:16px}.top h2{font-size:22px}#in{padding:14px 16px 22px}.scene{padding:12px 14px;gap:10px}.scene svg{width:76px;height:76px}.scene p{font-size:18px}.fig{grid-template-columns:112px minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.card svg{width:62px;height:62px}.cert h3{font-size:27px!important}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><button id="shut">關上</button></div><div id="in"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),INK='#1f2544';
+/* ---------- 小圖示（120x120） ---------- */
+const pouch=(c,d,t)=>`<path d="M24 14h72l-4 92H28z" fill="${c}"/><path d="M78 14h18l-4 92H76z" fill="${d}"/><path d="M24 14h72v10H24zM28 98h64v8H28z" fill="#ffffff80"/><circle cx="58" cy="60" r="24" fill="#fff"/><text x="58" y="70" font-size="28" text-anchor="middle" fill="${INK}">${t}</text>`;
+const P={
+coffee:pouch('#8a5a3b','#6d4329','咖'),
+milktea:pouch('#d9a66c','#bd8649','奶'),
+plum:pouch('#d85a86','#b83f6c','梅'),
+jelly:`<path d="M22 40h76l-12 62q-26 10-52 0z" fill="#ff9d5c"/><path d="M80 40h18l-12 62q-8 4-14 5z" fill="#e67d38"/><rect x="14" y="28" width="92" height="14" rx="7" fill="#fff"/><path d="M96 28q18-10 14-18-12 0-22 18z" fill="#dfe6ee"/><path d="M36 52l6 36" stroke="#ffffffa0" stroke-width="7" stroke-linecap="round"/>`,
+gummy:[['#e8505b',38,40],['#ffc93c',78,34],['#2b9aa8',60,74],['#ff9d5c',26,86],['#e8505b',94,84]].map(([c,x,y])=>`<g fill="${c}"><circle cx="${x-8}" cy="${y-14}" r="6"/><circle cx="${x+8}" cy="${y-14}" r="6"/><circle cx="${x}" cy="${y-6}" r="11"/><ellipse cx="${x}" cy="${y+10}" rx="13" ry="12"/></g>`).join(''),
+choco:`<rect x="26" y="12" width="68" height="60" rx="6" fill="#5f3a26"/><path d="M49 12v60M71 12v60M26 32h68M26 52h68" stroke="#7d5138" stroke-width="4"/><path d="M20 58l12 8 12-8 12 8 12-8 12 8 12-8 8 6v46H20z" fill="#e8505b"/><path d="M82 66l10-8 8 6v46H82z" fill="#c23a46"/>`,
+noodle:`<path d="M20 34h80l-12 72H32z" fill="#e8505b"/><path d="M80 34h20l-12 72H76z" fill="#c23a46"/><ellipse cx="60" cy="34" rx="42" ry="11" fill="#fff"/><path d="M30 33q8-9 15 0t15 0 15 0 15 0" stroke="#ffc93c" stroke-width="7" fill="none"/><rect x="34" y="58" width="44" height="22" rx="6" fill="#fff"/>`,
+vape:`<rect x="46" y="38" width="30" height="72" rx="10" fill="#2b9aa8"/><rect x="66" y="38" width="10" height="72" rx="5" fill="#1a7480"/><path d="M50 38V24q0-10 11-10t11 10v14z" fill="#333b61"/><circle cx="59" cy="74" r="6" fill="#fff"/><path d="M84 26q16-4 10-14M88 36q22-2 20-20" stroke="#9aa3bd" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+milk:`<path d="M34 42l12-22h32l10 22v64H34z" fill="#fff" stroke="#9fc4dc" stroke-width="3"/><path d="M34 42h54v18H34z" fill="#4aa3d8"/><text x="61" y="92" font-size="28" text-anchor="middle" fill="${INK}">鮮奶</text>`,
+med:`<path d="M26 18h68v90H26z" fill="#fff" stroke="#9fc4dc" stroke-width="3"/><path d="M26 18h68v18H26z" fill="#4aa3d8"/><path d="M38 50h44M38 62h30" stroke="#a9b3c6" stroke-width="5"/><g transform="rotate(-30 62 86)"><rect x="42" y="78" width="40" height="17" rx="8.5" fill="#e8505b"/><path d="M62 78h11.500a8.500 8.500 0 0 1 0 17H62z" fill="#ffd05a"/></g>`,
+pudding:`<path d="M34 34h52l12 66H22z" fill="#ffd05a"/><path d="M34 34h52l5 24q-10 10-18 0-8 10-16 0-8 10-14 0-8 8-14 0z" fill="#8a5a3b"/><rect x="12" y="98" width="96" height="10" rx="5" fill="#fff"/>`,
+drink:`<path d="M30 34h58l-8 74H38z" fill="#ff9d5c"/><path d="M74 34h14l-8 74H70z" fill="#e67d38"/><rect x="26" y="26" width="66" height="11" rx="5" fill="#fff"/><path d="M58 28L70 4h16" stroke="#e8505b" stroke-width="7" fill="none"/>`,
+kid:`<path d="M22 120q2-42 38-42t38 42z" fill="#e8505b"/><circle cx="60" cy="50" r="30" fill="#f4c69d"/><path d="M28 50Q26 14 60 14t32 36q-10-18-30-18T28 50z" fill="${INK}"/><circle cx="49" cy="54" r="3.500"/><circle cx="71" cy="54" r="3.500"/><path d="M50 66q10 7 20 0" stroke="${INK}" stroke-width="3" fill="none"/>`,
+teen:`<path d="M18 120q2-42 42-42t42 42z" fill="#2c4a8f"/><circle cx="60" cy="52" r="29" fill="#e8b48a"/><path d="M28 46q2-32 34-32 30 0 30 30z" fill="#e67d38"/><path d="M60 40h48v8H60z" fill="#c9642a"/><circle cx="50" cy="58" r="3.500"/><circle cx="72" cy="58" r="3.500"/><path d="M52 71q12 4 18-4" stroke="${INK}" stroke-width="3" fill="none"/>`,
+phone:`<rect x="32" y="8" width="56" height="104" rx="12" fill="${INK}"/><rect x="38" y="20" width="44" height="76" fill="#fff"/><rect x="43" y="28" width="28" height="15" rx="6" fill="#69bde6"/><rect x="50" y="50" width="28" height="15" rx="6" fill="#ffd05a"/><rect x="43" y="72" width="30" height="15" rx="6" fill="#69bde6"/>`
+};
+const ic=(k,a='')=>`<svg viewBox="0 0 120 120" ${a} aria-hidden="true">${P[k]}</svg>`;
+
+/* ---------- 石虎 ---------- */
+const CAT=`<g class="tail"><path d="M52 128Q8 132 14 88q2-12 12-8-2 26 28 26z" fill="#b98a4e"/><path d="M14 88q2-12 12-8l0 9-12 5z" fill="#4d3622"/></g>
+<rect class="leg b" x="56" y="138" width="17" height="40" rx="8" fill="#96692f"/><rect class="leg" x="84" y="138" width="17" height="40" rx="8" fill="#b98a4e"/>
+<path d="M46 148q-4-52 34-52t34 52q-34 12-68 0z" fill="#d93a3a"/><path d="M72 98h18l-6 54h-8z" fill="#fff"/><rect x="92" y="118" width="16" height="11" rx="2" fill="#ffd05a"/>
+<path d="M104 108q22 8 24 24" stroke="#b98a4e" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M42 34L46 2l28 18zM118 34L114 2 86 20z" fill="#b98a4e"/><path d="M50 24l1-12 12 9zM110 24l-1-12-12 9z" fill="#f1c5a0"/>
+<ellipse cx="80" cy="54" rx="45" ry="41" fill="#c99a5b"/><path d="M72 15l-3 24M88 15l3 24" stroke="#4d3622" stroke-width="6" stroke-linecap="round"/><path d="M71 16l-2 18M89 16l2 18" stroke="#fff" stroke-width="2"/>
+<g fill="#4d3622"><ellipse cx="46" cy="42" rx="4" ry="6"/><ellipse cx="114" cy="42" rx="4" ry="6"/><ellipse cx="42" cy="62" rx="4" ry="5"/><ellipse cx="118" cy="62" rx="4" ry="5"/></g>
+<ellipse cx="83" cy="73" rx="24" ry="17" fill="#fff"/><ellipse cx="66" cy="52" rx="9" ry="11" fill="#fff"/><ellipse cx="102" cy="52" rx="9" ry="11" fill="#fff"/><circle cx="68" cy="53" r="6"/><circle cx="104" cy="53" r="6"/><circle cx="70" cy="50" r="2" fill="#fff"/><circle cx="106" cy="50" r="2" fill="#fff"/><path d="M78 65h11l-5.500 6z" fill="#d9627a"/><path d="M74 76q5 5 9.500 0 4.500 5 9.500 0" stroke="#4d3622" stroke-width="2.500" fill="none"/>`;
+$('cat').innerHTML=`<svg viewBox="0 0 150 180">${CAT}</svg>`;
+
+/* ---------- 世界 ---------- */
+const RW=1000,FL=500,ROOMS=[['大廳','#f6bd3b','#e3a41f'],['偽裝展廳','#2b9aa8','#1d8290'],['身體展廳','#e9637a','#d34c64'],['說不劇場','#2c4a8f','#223b76'],['法律展廳','#f08a3c','#dc7424'],['求助展廳','#69bde6','#4ea8d4']];
+const WW=RW*ROOMS.length;
+const EX=[ // id, 房, x, 名稱, 光暈寬, 高
+['med',0,640,'藥品？毒品？',300,330],
+['case',1,300,'偽裝圖鑑',330,330],['sort',1,730,'安檢輸送帶',360,300],
+['body',2,290,'透視人體',260,370],['trap',2,720,'上癮陷阱',340,320],
+['moves',3,270,'拒絕五招',320,350],['play',3,720,'情境劇場',400,380],
+['law',4,290,'毒品分四級',310,350],['tf',4,720,'真的假的？',320,340],
+['tel',5,200,'求助電話',230,360],['aid',5,500,'有人不舒服',250,330],['cert',5,810,'參觀證書',250,330]];
+const plate=(t,y=FL-18)=>`<rect x="-88" y="${y-24}" width="176" height="36" rx="8" fill="#fff"/><text y="${y+2}" font-size="22" fill="${INK}">${t}</text>`;
+const table=(w,c='#fff8e8',d='#dccfae')=>`<rect x="${-w/2}" y="370" width="${w}" height="130" fill="${c}"/><rect x="${w/2-26}" y="370" width="26" height="130" fill="${d}"/><rect x="${-w/2-10}" y="358" width="${w+20}" height="16" rx="5" fill="${d}"/>`;
+const frame=(w,h,y,inner,bg='#fff8e8')=>`<rect x="${-w/2+8}" y="${y+10}" width="${w}" height="${h}" fill="#0000002b"/><rect x="${-w/2}" y="${y}" width="${w}" height="${h}" rx="6" fill="#8a5a3b"/><rect x="${-w/2+12}" y="${y+12}" width="${w-24}" height="${h-24}" fill="${bg}"/>${inner}`;
+const at=(k,x,y,s)=>ic(k,`x="${x}" y="${y}" width="${s}" height="${s}"`);
+const person=(x,c,h='#1f2544',f=1)=>`<g transform="translate(${x} 0) scale(${f} 1)"><rect x="-19" y="418" width="15" height="42" fill="${INK}"/><rect x="4" y="418" width="15" height="42" fill="${INK}"/><path d="M-26 424q-2-66 26-66t26 66z" fill="${c}"/><path d="M18 376l34 14" stroke="${c}" stroke-width="13" stroke-linecap="round"/><circle cy="328" r="27" fill="#f4c69d"/><path d="M-28 330q-4-34 28-34t27 30q-14-12-28-10-14 0-27 14z" fill="${h}"/><circle cx="6" cy="331" r="3"/><circle cx="18" cy="331" r="3"/></g>`;
+const ART={
+med:()=>table(250)+`<g>${at('med',-112,238,122)}</g><path d="M44 356q-14-30 6-52l-2-34h34l-2 34q20 22 6 52z" fill="#dfe9f2"/><path d="M42 340q-2-14 6-26h34q8 12 6 26l-4 16H46z" fill="#9b4dca"/><rect x="42" y="258" width="46" height="14" rx="4" fill="${INK}"/><text x="65" y="344" font-size="28" fill="#fff">？</text>`+plate('藥品？毒品？',430),
+case:()=>table(290)+`<path d="M-140 358V200h280v158z" fill="#ffffff45"/>${at('coffee',-132,268,88)}${at('gummy',-44,272,86)}${at('jelly',44,268,88)}${at('plum',-92,196,72)}${at('choco',24,196,72)}<path d="M-140 200h280M-140 270h280" stroke="#fff" stroke-width="6"/><path d="M-120 350l60-146h26l-60 146z" fill="#ffffff40"/><path d="M-140 200v158M140 200v158" stroke="#fff" stroke-width="8"/>`+plate('偽裝圖鑑',430),
+sort:()=>`<rect x="-160" y="380" width="320" height="34" rx="17" fill="${INK}"/>${[-130,-65,0,65,130].map(x=>`<circle cx="${x}" cy="397" r="10" fill="#8f97b8"/>`).join('')}<path d="M-130 414v86M130 414v86" stroke="${INK}" stroke-width="14"/><path d="M-72 380V236q0-24 24-24h96q24 0 24 24v144h-34V272H-38v108z" fill="#ffd05a"/><path d="M38 272v108h34V236q0-24-24-24H36q2 40 2 60z" fill="#e3a41f"/><circle cy="242" r="13" fill="#d93a3a"/>${at('drink',-150,302,80)}${at('milk',76,302,80)}`+plate('安檢輸送帶',462),
+body:()=>`<rect x="-100" y="130" width="200" height="330" rx="16" fill="#173d57"/><rect x="-100" y="130" width="200" height="330" rx="16" fill="none" stroke="#fff" stroke-width="8"/><g fill="#8fe0e8"><circle cy="190" r="36"/><path d="M-50 254q0-22 24-22h52q24 0 24 22v86H34v96H4v-70h-8v70h-30v-96h-16z"/></g><path d="M-20 186q-2-20 18-20t22 18-20 18-20-16z" fill="#f6a6b5"/><path d="M4 284q-22-14-14-26 8-8 14 2 6-10 14-2 8 12-14 26z" fill="#d93a3a"/><ellipse cy="326" rx="12" ry="10" fill="#ffd05a"/><path d="M-96 306H96" stroke="#fff" stroke-width="3" opacity=".6"/>`+plate('透視人體',488),
+trap:()=>`<path d="M-150 460L0 210 150 460z" fill="#fff8e8"/><path d="M0 210l150 250h-60z" fill="#dccfae"/><g fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"><path d="M0 368a14 14 0 1 1 14-14 32 32 0 1 1-32-32 50 50 0 1 1-50 50"/></g><circle cx="0" cy="250" r="16" fill="#d93a3a"/>`+plate('上癮陷阱',488),
+moves:()=>frame(280,270,140,`<circle cy="256" r="74" fill="#d93a3a"/><path d="M-26 300v-62q0-10 9-10t9 10v-18q0-10 9-10t9 10v6q0-9 9-9t9 9v14q0-8 8-8t8 8v36q0 34-34 34-22 0-36-10zM-26 290q-18-10-24-28 0-10 12-6l14 14z" fill="#f4c69d"/><text y="376" font-size="30" fill="${INK}">不要，謝謝！</text>`)+plate('拒絕五招',456),
+play:()=>`<path d="M-190 470h380v30h-380z" fill="#8a5a3b"/><rect x="-180" y="140" width="360" height="330" fill="#ffd98a"/><path d="M-150 470a150 150 0 0 1 300 0z" fill="#ffe9b5"/><rect x="-180" y="460" width="360" height="14" fill="#c98f55"/>${person(-60,'#2b9aa8')}${person(66,'#f08a3c','#5f3a26',-1)}<path d="M-190 130h380v46q-24 26-48 0-24 26-47 0-24 26-48 0-24 26-47 0-24 26-48 0-24 26-47 0-24 26-48 0-24 26-47 0z" fill="#b92c35"/><path d="M-190 130h54q8 200-54 330zM190 130h-54q-8 200 54 330z" fill="#d93a3a"/><path d="M-172 130q6 190-18 300M172 130q-6 190 18 300" stroke="#b92c35" stroke-width="8" fill="none"/>`+plate('情境劇場',492),
+law:()=>[['#d93a3a','一'],['#e8703a','二'],['#efa02f','三'],['#f7cb52','四']].map(([c,t],i)=>`<rect x="${-68-i*20}" y="${238+i*54}" width="${136+i*40}" height="54" fill="${c}"/><path d="M${68+i*20-20} ${238+i*54}h20v54h-20z" fill="#00000022"/><text y="${274+i*54}" font-size="28" fill="${i<2?'#fff':INK}">第${t}級</text>`).join('')+`<path d="M0 238v-66M-60 184h120" stroke="${INK}" stroke-width="9"/><path d="M-86 218l26-34 26 34q-26 20-52 0zM34 218l26-34 26 34q-26 20-52 0z" fill="#fff"/><circle cy="170" r="11" fill="${INK}"/>`+plate('毒品分四級',488),
+tf:()=>`<path d="M-90 500V300h180v200z" fill="#fff8e8"/><path d="M64 300h26v200H64z" fill="#dccfae"/><rect x="-130" y="170" width="118" height="118" rx="26" fill="#1d8794"/><rect x="12" y="170" width="118" height="118" rx="26" fill="#d93a3a"/><circle cx="-71" cy="229" r="30" fill="none" stroke="#fff" stroke-width="13"/><path d="M46 204l50 50M96 204l-50 50" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cy="350" r="24" fill="#ffd05a" stroke="${INK}" stroke-width="6"/>`+plate('真的假的？',430),
+tel:()=>`<rect x="-86" y="140" width="172" height="360" fill="#d93a3a"/><rect x="58" y="140" width="28" height="360" fill="#b92c35"/><rect x="-66" y="196" width="120" height="250" fill="#dff1fa"/><path d="M-40 196h30l-50 250h-6v-130z" fill="#fff"/><rect x="-78" y="152" width="140" height="34" rx="4" fill="#fff"/><text x="-8" y="177" font-size="22" fill="#d93a3a">求助專線</text><rect x="-30" y="256" width="56" height="84" rx="8" fill="${INK}"/><path d="M-22 270q20-14 40 0v14h-12v-7h-16v7h-12z" fill="#fff"/><g fill="#ffd05a">${[0,1,2,3,4,5].map(i=>`<circle cx="${-16+i%3*14}" cy="${302+(i>2?16:0)}" r="4.500"/>`).join('')}</g>`+plate('求助電話',486),
+aid:()=>table(200)+`<rect x="-34" y="226" width="68" height="30" rx="12" fill="none" stroke="${INK}" stroke-width="10"/><rect x="-92" y="244" width="184" height="114" rx="14" fill="#fff"/><path d="M66 244h12q14 0 14 14v86q0 14-14 14H66z" fill="#d5dce6"/><path d="M-13 266h26v24h24v26H13v24h-26v-24h-24v-26h24z" fill="#d93a3a"/>`+plate('有人不舒服',430),
+cert:()=>frame(220,200,190,`<text y="248" font-size="30" fill="#d93a3a">參觀證書</text><path d="M-60 272H60M-44 292h88" stroke="#c9bfa6" stroke-width="6"/><path d="M-16 340l-8 30 22-10 22 10-8-30z" fill="#b92c35"/><circle cy="328" r="24" fill="#d93a3a"/><path d="M0 312l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd05a"/>`)+plate('參觀證書',440)};
+const plant=x=>`<g transform="translate(${x} 0)"><path d="M0 420q-46-30-50-86 40 14 50 60 4-70 34-96 16 60-18 122z" fill="#2f8f5b"/><path d="M0 420q-6-50 2-96" stroke="#1f6b42" stroke-width="5" fill="none"/><path d="M-34 416h68l-10 84h-48z" fill="#fff8e8"/><path d="M16 416h18l-10 84H12z" fill="#dccfae"/></g>`;
+let w='';
+ROOMS.forEach(([n,c,d],i)=>{const x=i*RW;
+ w+=`<g transform="translate(${x} 0)"><rect y="-1500" width="${RW+1}" height="2000" fill="${c}"/>${[170,500,830].map(l=>`<path d="M${l-22} 34h44l120 466h-284z" fill="#ffffff17"/><path d="M${l} -1500V22" stroke="${INK}" stroke-width="4"/><path d="M${l-24} 38q2-22 24-22t24 22z" fill="${INK}"/>`).join('')}<rect y="478" width="${RW+1}" height="22" fill="${d}"/></g>`});
+w+=`<rect y="${FL}" width="${WW}" height="500" fill="#c98f55"/><path d="M0 ${FL}h${WW}v10H0z" fill="#a8713c"/>`;
+for(let x=0;x<WW;x+=180)w+=`<path d="M${x} 548h${WW-x>180?180:0}M${x+90} 510v38M${x} 548v44M${x} 592h180" stroke="#b67c43" stroke-width="3"/>`;
+ROOMS.forEach(([n],i)=>{const x=i*RW;if(i)w+=`<g transform="translate(${x} 0)"><rect x="-26" y="-1500" width="52" height="2006" fill="#fff8e8"/><rect x="10" y="-1500" width="16" height="2006" fill="#dccfae"/><rect x="-38" y="486" width="76" height="26" fill="#fff8e8"/></g>`;
+ w+=`<g transform="translate(${x+500} 0)"><path d="M-70 -1500V54M70 -1500V54" stroke="${INK}" stroke-width="3"/><rect x="-116" y="52" width="232" height="56" rx="10" fill="${INK}"/><text y="92" font-size="32" fill="#fff">${n}</text></g>`});
+w+=`<g transform="translate(220 0)">${frame(330,230,140,`<text y="206" font-size="30" fill="${INK}">歡迎光臨！</text><text y="248" font-size="22" fill="${INK}">六個展廳、11 個印章</text><text y="282" font-size="22" fill="${INK}">全部集滿就能</text><text y="312" font-size="22" fill="${INK}">領取參觀證書</text><path d="M80 336h56" stroke="#d93a3a" stroke-width="8"/><path d="M130 324l20 12-20 12z" fill="#d93a3a"/>`)}</g>${plant(60)}${plant(900)}${plant(1930)}${plant(3930)}${plant(5960)}`;
+EX.forEach(([id,r,x,t,hw,hh])=>{w+=`<g class="ex" id="x-${id}" data-id="${id}" tabindex="0" role="button" aria-label="${t}" transform="translate(${r*RW+x} 0)"><rect class="halo" x="${-hw/2-8}" y="${FL-hh-12}" width="${hw+16}" height="${hh+22}" rx="22" fill="#ffffff59"/>${ART[id]()}<g class="seal" transform="translate(${hw/2-24} ${FL-hh+22}) rotate(-12)"><circle r="33" fill="#fff"/><circle r="29" fill="none" stroke="#d93a3a" stroke-width="4"/><text y="8" font-size="21" fill="#d93a3a">參觀</text></g></g>`});
+const world=$('world');world.setAttribute('viewBox',`0 0 ${WW} 640`);world.innerHTML=w;
+
+/* ---------- 走路 ---------- */
+let px=420,face=1,goal=null,onto=null,dir=0,S=1,W=0,raf=0,last=0,speed=460,near=null;
+const stage=$('stage'),cat=$('cat'),exX=Object.fromEntries(EX.map(e=>[e[0],e[1]*RW+e[2]])),NAME=Object.fromEntries(EX.map(e=>[e[0],e[3]]));
+$('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-r="${i}">${r[0]}</button>`).join('');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function size(){W=stage.clientWidth;S=Math.max(.45,Math.min(1.4,stage.clientHeight/640));world.setAttribute('width',WW*S);world.setAttribute('height',640*S);cat.style.width=150*S+'px';cat.style.height=180*S+'px';place()}
+let curRoom=-1;
+function place(){
+ const cam=Math.max(0,Math.min(WW*S-W,px*S-W/2));
+ world.style.transform=`translateX(${-cam}px)`;
+ cat.style.transform=`translate(${px*S-cam-75*S}px,${-46*S}px) scaleX(${face})`;
+ const r=Math.max(0,Math.min(5,Math.floor(px/RW)));
+ if(r!==curRoom){curRoom=r;stage.style.background=ROOMS[r][1];document.querySelectorAll('#rooms button').forEach((b,i)=>{b.setAttribute('aria-current',i===r);if(i===r)$('rooms').scrollTo({left:b.offsetLeft-$('rooms').offsetLeft-60,behavior:still.matches?'auto':'smooth'})})}
+ let n=null;for(const e of EX)if(Math.abs(exX[e[0]]-px)<130)n=e[0];
+ if(n!==near){if(near)$('x-'+near).classList.remove('near');near=n;if(n){$('x-'+n).classList.add('near');$('tip').textContent=`${NAME[n]}：點一下或按空白鍵參觀`}else $('tip').textContent='按 ← → 走路，點展品就能參觀'}
+}
+function tick(t){
+ const dt=Math.min(.05,(t-last)/1000||.016);last=t;let d=dir;
+ if(!d&&goal!==null){const g=goal-px;if(Math.abs(g)<=speed*dt){px=goal;goal=null;place();stop();if(onto){const o=onto;onto=null;open(o)}return}d=Math.sign(g)}
+ if(!d){stop();return}
+ face=d;px=Math.max(60,Math.min(WW-60,px+d*speed*dt));place();raf=requestAnimationFrame(tick)}
+function stop(){cancelAnimationFrame(raf);raf=0;cat.classList.remove('walk')}
+function run(){if(!raf){last=performance.now();cat.classList.add('walk');raf=requestAnimationFrame(tick)}}
+function walkTo(x,o=null){goal=x;onto=o;dir=0;speed=Math.max(460,Math.abs(x-px)/1.1);if(still.matches)px=x;run()}
+function hold(d){if(d){goal=null;onto=null;speed=460;dir=d;run()}else dir=0}
+[['left',-1],['right',1]].forEach(([i,d])=>{const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);hold(d)});for(const v of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(v,()=>hold(0));b.addEventListener('click',e=>{if(e.detail===0)walkTo(Math.max(60,Math.min(WW-60,px+d*250)))})});
+addEventListener('keydown',e=>{if(dlg.open)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hold(e.key==='ArrowLeft'?-1:1)}
+ else if(e.key===' '||e.key==='Enter'){const f=document.activeElement;if(f?.closest?.('.ex')){e.preventDefault();go(f.closest('.ex').dataset.id)}else if((!f||f===document.body)&&near){e.preventDefault();open(near)}}});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))hold(0)});addEventListener('blur',()=>hold(0));
+const go=id=>{if(Math.abs(px-exX[id])<140)open(id);else walkTo(exX[id],id)};
+stage.addEventListener('click',e=>{const x=e.target.closest('.ex');if(x){x.blur();return go(x.dataset.id)}
+ const b=world.getBoundingClientRect();walkTo(Math.max(60,Math.min(WW-60,(e.clientX-b.left)/S)))});
+stage.addEventListener('focusin',e=>{const x=e.target.closest('.ex');stage.scrollLeft=0;if(x&&x.matches(':focus-visible'))walkTo(exX[x.dataset.id])});
+stage.addEventListener('scroll',()=>{stage.scrollLeft=stage.scrollTop=0});
+$('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b){walkTo(+b.dataset.r*RW+(b.dataset.r==='0'?420:130));b.blur()}});
+
+/* ---------- 印章 ---------- */
+const KEY='antidrug-museum-stamps',IDS=EX.map(e=>e[0]).filter(i=>i!=='cert');let got=new Set();
+try{got=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(i=>IDS.includes(i)))}catch{}
+function paint(){$('n').textContent=got.size;for(const i of IDS)$('x-'+i).classList.toggle('done',got.has(i))}
+function done(id){if(got.has(id))return'';got.add(id);try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch{}paint();return got.size===11?'11 個印章全部集滿！到求助展廳領取證書吧。':'得到一個印章！'}
+
+/* ---------- 對話框 ---------- */
+const dlg=$('dlg'),box=$('in');let nm='',cur='';
+function show(title,c,html){$('dt').textContent=title;dlg.style.setProperty('--c',c);box.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function open(id){hold(0);cur=id;const e=EX.find(e=>e[0]===id);show(e[3],({1:'#8fd3d9',2:'#f7a9b6',3:'#a9bfec'})[e[1]]||ROOMS[e[1]][1],'');PAGE[id]()}
+$('shut').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{cur='';document.activeElement?.blur?.()});
+/* 點完全部卡片就蓋章 */
+function cards(id,items,intro,pic=true){
+ box.innerHTML=`<p>${intro}</p><div class="grid">${items.map((a,i)=>`<button class="card" data-i="${i}">${pic?ic(a[2]):''}${a[0]}</button>`).join('')}</div><div class="note" role="status">點一張卡片看看。全部看完就能得到印章。</div>`;
+ const seen=new Set(),note=box.querySelector('.note');
+ box.querySelectorAll('.card').forEach(b=>b.onclick=()=>{box.querySelectorAll('.card').forEach(o=>o.classList.remove('on'));b.classList.add('on','seen');const a=items[b.dataset.i];seen.add(b.dataset.i);const m=seen.size===items.length?done(id):'';note.innerHTML=`<b>${a[0]}</b>${a[1]}${m?`<b>${m}</b>`:''}`;note.scrollIntoView({block:'nearest'})})}
+/* 問答：q=[圖,題目,[選項,對錯,回饋]...] */
+function quiz(id,qs,horiz,end){let i=0,ok=0;
+ const draw=()=>{const [k,t,...o]=qs[i];let miss=false;
+  box.innerHTML=`<p class="count">第 ${i+1} 題，共 ${qs.length} 題</p><div class="scene">${ic(k)}<p>${t}</p></div><div class="pick ${horiz?'h':''}">${o.map((a,j)=>`<button data-j="${j}">${a[0]}</button>`).join('')}</div><div id="fb" role="status"></div>`;
+  box.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const a=o[b.dataset.j];b.classList.add(a[1]?'y':'x');b.disabled=true;
+   $('fb').innerHTML=`<div class="note"><b>${a[1]?'答對了！':'再想想看'}</b>${a[2]}</div>${a[1]?`<button class="next">${i<qs.length-1?'下一題':'看結果'}</button>`:''}`;
+   if(!a[1]){miss=true;return}
+   if(!miss)ok++;box.querySelectorAll('.pick button').forEach(x=>x.disabled=true);
+   const n=box.querySelector('.next');n.onclick=()=>{i++;dlg.scrollTop=0;if(i<qs.length)draw();else{const m=done(id);box.innerHTML=`<p class="big">全部完成！一次就答對 ${ok} 題，共 ${qs.length} 題。</p>${end}<p class="big">${m}</p><button class="next">再玩一次</button>`;box.querySelector('.next').onclick=()=>{i=ok=0;draw()}}};n.scrollIntoView({block:'nearest'})})};
+ draw()}
+const sq=(k,t,safe,f)=>[k,t,['可以放心',safe,safe?f:'想一想：這東西是誰給的？從哪裡來？'],['先不要碰',!safe,safe?'小心是好事！不過這個來源很清楚，大人也知道，可以放心。':f]];
+const tq=(k,t,ans,f)=>[k,t,['真的',ans,ans?f:'這句話有陷阱，再讀一次。'],['假的',!ans,ans?'其實這句話是對的，再想想。':f]];
+const PAGE={
+med(){box.innerHTML=`<div class="two"><div class="panel">${ic('med')}<h3>藥品：幫助生病的人</h3><ul><li>由醫師、藥師告訴你怎麼吃</li><li>吃多少、吃幾次都要照規定</li><li>由爸媽或照顧你的大人拿給你</li></ul></div><div class="panel">${ic('vape')}<h3>毒品：傷害身體和大腦</h3><ul><li>會讓人上癮，很難自己停下來</li><li>裡面混了什麼，沒有人知道</li><li>法律禁止，擁有和使用都不行</li></ul></div></div>
+<div class="note"><b>藥品也不能亂吃</b>有些毒品原本是醫院用的藥，像依托咪酯是麻醉時使用的藥。離開醫師的照顧、被拿來亂用，就變成危險的毒品。別人的藥也不可以拿來吃。</div><button class="next">我知道了，蓋章！</button>`;
+ const b=box.querySelector('.next');b.onclick=()=>{b.outerHTML=`<p class="big" style="margin-top:14px">${done('med')||'這裡已經蓋過章了。'}下一站：偽裝展廳。</p>`}},
+case(){cards('case',[
+['咖啡包','看起來像沖泡咖啡，裡面可能混了好幾種毒品，連賣的人都不知道有什麼。','coffee'],
+['奶茶包','包裝印得很可愛，不代表安全。沒有廠商和成分標示的，不要喝。','milktea'],
+['果凍','毒品可以做成果凍。別人「請你吃」的時候，先問：這是哪裡買的？','jelly'],
+['軟糖','顏色鮮豔的軟糖很吸引人。網路上送的、陌生人給的，都不要吃。','gummy'],
+['梅子粉','毒品可以混進酸酸甜甜的粉末裡，用看的、用聞的都分不出來。','plum'],
+['巧克力','外面包著熟悉的包裝紙，也可能是重新包過的。封口打開過就不要吃。','choco'],
+['泡麵','連泡麵都有人拿來偽裝，所以不能只靠「長什麼樣子」判斷。','noodle'],
+['電子煙','「喪屍煙彈」就是把依托咪酯加進煙油裡。聞起來像水果，也絕對不要吸。','vape']],
+'這些展品都曾經被壞人拿來偽裝毒品。一般商店賣的零食是正常的，問題在<strong>來路不明</strong>。')},
+sort(){quiz('sort',[
+sq('milk','媽媽在超市買的鮮奶，封口好好的。',true,'來源清楚、包裝完整，也是家人買的。'),
+sq('gummy','網友寄來「免費試吃」的軟糖，袋子上什麼都沒寫。',false,'沒有標示，又是不認識的人寄的。不要吃，拿給爸媽看。'),
+sq('coffee','同學的哥哥給你一包咖啡，說：「喝了會很嗨喔！」',false,'「很嗨」「很放鬆」「提神」都是警報！不要喝，告訴老師或爸媽。'),
+sq('med','感冒了，爸爸照著藥袋上的說明拿藥給你。',true,'醫師開的藥、大人照規定拿給你，可以放心。'),
+sq('plum','公園椅子上有一包沒拆開的梅子粉。',false,'撿到的食物不知道是誰放的，不要吃也不要帶回家。'),
+sq('pudding','學校營養午餐的布丁。',true,'學校準備的午餐，來源很清楚。'),
+sq('vape','「這支是草莓味，吸一口沒關係啦。」',false,'一口也不行。電子煙裡可能加了毒品，馬上離開並告訴大人。'),
+sq('drink','好朋友遞來一杯打開過的飲料，說是路人發的。',false,'朋友可能也不知道裡面有什麼。提醒他一起不要喝。')],true,
+'<div class="note"><b>安檢三問</b>誰給的？從哪裡來？包裝有沒有打開過或沒標示？只要有一題答不出來，就先不要碰，去問大人。</div>')},
+body(){const B=[['大腦','記憶變差、分不清真假，做決定的能力也會受傷。大腦到二十幾歲還在長大，所以小孩和青少年受的傷害特別大。'],['心臟','有些毒品會讓心跳太快、血壓升高，嚴重時心臟會突然出問題。'],['肺','有些毒品會讓呼吸變慢，甚至停止，非常危險。'],['膀胱','K 他命會傷害膀胱，讓膀胱變小。尿尿會很痛，而且一直想跑廁所。'],['肌肉','依托咪酯會讓肌肉抽動、身體不聽使喚，走路搖搖晃晃，所以被叫做「喪屍煙彈」。'],['心情','容易生氣、害怕，或看到不存在的東西，和家人朋友也越來越遠。']];
+ cards('body',B,'毒品會跑遍全身。點一個部位，看看會發生什麼事。',false);
+ const g=box.querySelector('.grid'),f=document.createElement('div');f.className='fig';g.before(f);
+ f.innerHTML=`<svg viewBox="0 0 220 360" aria-hidden="true"><rect width="220" height="360" rx="18" fill="#173d57"/><g fill="#8fe0e8"><circle cx="110" cy="62" r="42"/><path d="M52 142q0-28 28-28h60q28 0 28 28v92h-20v-70h-4v176h-28v-96h-12v96H76V164h-4v70H52z"/></g>
+ <g class="spot"><path d="M84 58q0-26 28-26t26 26-26 22-28-22z" fill="#f28ba0"/><path d="M94 58q8-10 16 0t18 0M100 44q10 6 20 0" stroke="#c4526b" stroke-width="4" fill="none"/></g>
+ <g class="spot"><path d="M122 178q-28-18-18-33 10-10 18 3 8-13 18-3 10 15-18 33z" fill="#d93a3a"/></g>
+ <g class="spot" fill="#ff9d5c"><path d="M100 130q-20 4-22 44 12 8 22-2zM144 130q14 6 14 44-10 6-16-2z"/></g>
+ <g class="spot"><path d="M94 216h32q4 26-16 26t-16-26z" fill="#ffd05a"/></g>
+ <g class="spot" stroke="#e8505b" stroke-width="11" stroke-linecap="round"><path d="M62 150v68M158 150v68M88 262v62M132 262v62"/></g>
+ <g class="spot"><path d="M162 26h40v28h-22l-12 12v-12h-6z" fill="#fff"/><path d="M172 46q10-14 20 0" stroke="${INK}" stroke-width="4" fill="none"/></g></svg>`;
+ f.append(g);const sp=f.querySelectorAll('.spot');g.addEventListener('click',e=>{const b=e.target.closest('.card');if(b)sp.forEach((s,i)=>s.classList.toggle('on',i==b.dataset.i))})},
+trap(){const T=[['平常的大腦',80,'吃到喜歡的東西、和朋友打球、完成一件事，大腦都會自然覺得開心。'],['大腦被騙了',62,'毒品會闖進大腦，把「開心」的系統弄亂。很多人以為「只試一次」不會怎樣，其實第一次就可能出事。'],['平常的事不好玩了',36,'大腦被弄亂以後，打球、聊天、看卡通都變得沒感覺。'],['掉進陷阱',12,'身體和心裡都很難受，只想再找毒品。這就叫「上癮」，靠意志力很難自己停下來。'],['找人幫忙，爬出來',58,'上癮是一種大腦的疾病，可以治療。醫師、輔導老師和家人都能幫忙，越早開始越好。']];let i=0;
+ const d=()=>{const m=i===4?done('trap'):'';box.innerHTML=`<p class="count">第 ${i+1} 步，共 5 步</p><h3 style="font-size:28px">${T[i][0]}</h3><p class="big">${T[i][2]}</p><p style="margin:0">對平常的事覺得開心（示意圖）</p><div class="meter"><i style="width:${T[i?i-1:0][1]}%"></i></div>${i===4?`<div class="note"><b>最安全的方法</b>從來不試第一次，就永遠不會掉進陷阱。${m?`<b>${m}</b>`:''}</div>`:''}<button class="next">${i<4?'下一步':'從頭再看'}</button>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=box.querySelector('.meter i');if(e)e.style.width=T[Math.min(i,4)][1]+'%'}));box.querySelector('.next').onclick=()=>{i=(i+1)%5;d()}};d()},
+moves(){cards('moves',[
+['直接拒絕','看著對方，大聲說：「不要，我不想！」說完不用解釋，也不用道歉。','kid'],
+['遠離現場','說：「我要回家了，再見！」然後馬上走到有大人的地方。','teen'],
+['轉移話題','說：「欸，我們去打球吧！」把注意力帶到別的事情上。','phone'],
+['自我解嘲','說：「我膽子很小，我不敢啦！」笑一笑就帶過去，不用跟對方吵架。','kid'],
+['友誼勸服','說：「我們是好朋友，我不想看你受傷，你也不要碰。」再一起去找大人。','teen']],
+'食藥署教大家五個拒絕技巧。點開後，試著<strong>唸出聲音</strong>練習。')},
+play(){quiz('play',[
+['teen','放學路上，不認識的大哥哥說：「弟弟妹妹，這包跳跳糖請你吃，很好吃喔！」',['收下來，回家再決定要不要吃',false,'帶在身上就有危險了，還可能被弟弟妹妹吃掉。'],['說「不用，謝謝」，快步走向人多的地方',true,'直接拒絕加上遠離現場。回家後記得告訴爸媽。'],['吃一顆就好，才不會沒禮貌',false,'保護自己比禮貌重要，一顆也不行。']],
+['kid','同學說：「你不敢喝喔？膽小鬼！」',['笑著說：「對啊，我就是膽小，我不敢！」',true,'自我解嘲！不生氣、不上當，對方就沒辦法了。'],['喝一口證明自己很勇敢',false,'被激將就照做，不是勇敢。敢說不才是勇敢。'],['跟他打一架',false,'打架會受傷，問題也沒解決。換個方法試試。']],
+['phone','遊戲裡的網友說：「幫我拿一個小包裹給朋友，給你 500 元，不要跟爸媽說。」',['答應，反正只是送東西',false,'裡面可能是毒品。幫忙運送也會犯法，壞人常利用小孩。'],['問他可不可以給 1000 元',false,'錢越多越可疑，再想一想。'],['不答應，把對話留著給爸媽看',true,'「不要跟爸媽說」就是最大的警報。留下對話，大人才能幫你處理。']],
+['kid','最好的朋友偷偷說，他試了表哥的電子煙，叫你保密。',['答應保密，這樣才夠朋友',false,'他可能正處在危險裡，保密幫不了他。'],['說「我很擔心你」，陪他一起去找老師',true,'友誼勸服。說出來是在幫他，不是打小報告。'],['從此不跟他說話',false,'他現在更需要幫忙。可以陪他找信任的大人。']],
+['teen','生日派對上，有人在傳一瓶打開的飲料，大家都喝了一口，輪到你了。',['大家都喝了，應該沒問題',false,'很多人做，不代表安全。'],['假裝喝一口',false,'還是可能碰到嘴巴，而且其他人也有危險。'],['說「我自己有帶水」，找大人來看看',true,'保護自己，也保護大家。']]],false,
+'<div class="note"><b>記住這件事</b>就算當下沒有做好，或已經吃了、喝了，也要馬上告訴大人。說出來，大人才能幫你。</div>')},
+law(){box.innerHTML=`<p class="big">法律依照容易上癮和傷害人的程度，把毒品分成四級。第一級最嚴重，但<strong>每一級都違法、都有害</strong>。</p>
+${[['第一級','海洛因、嗎啡、古柯鹼、依托咪酯（喪屍煙彈）'],['第二級','安非他命、大麻、搖頭丸'],['第三級','K 他命、一粒眠、喵喵'],['第四級','一些被濫用的安眠、鎮靜藥物，以及製造毒品的原料']].map(a=>`<div class="lv"><strong>${a[0]}</strong><span>${a[1]}</span></div>`).join('')}
+<div class="note"><b>新聞櫥窗：依托咪酯升級了</b>它原本是第二級毒品，因為傷害太大，從民國 115 年 6 月 27 日起改列第一級毒品。</div>
+<p style="margin-top:14px" class="big">小測驗：第四級毒品的「四」是最後一級，可以試試看嗎？</p><div class="pick h"><button>可以</button><button>不可以</button></div><div id="fb" role="status"></div>`;
+ const [a,b]=box.querySelectorAll('.pick button');a.onclick=()=>{a.className='x';$('fb').innerHTML='<div class="note"><b>再想想看</b>分級是法律用來決定處罰輕重的，不是安全等級。</div>'};b.onclick=()=>{b.className='y';$('fb').innerHTML=`<div class="note"><b>答對了！</b>四級都是毒品，全部都不能碰。${done('law')}</div>`;$('fb').scrollIntoView({block:'nearest'})}},
+tf(){quiz('tf',[
+tq('teen','朋友請客、不用錢的毒品，就不算犯法。',false,'不管有沒有花錢，持有和使用毒品都違法。'),
+tq('phone','只是幫忙送一包東西，我不知道裡面是什麼，就一定沒事。',false,'壞人常這樣騙小孩。來路不明的東西不要幫忙拿，馬上告訴大人。'),
+tq('kid','滿 12 歲、還沒滿 18 歲的人碰毒品，少年法院可能會處理。',true,'年紀小不代表沒有責任。還沒滿 12 歲，學校和家長也會一起輔導和幫忙。'),
+tq('vape','電子煙有水果味，所以比較安全，也可以買。',false,'香味不代表安全。臺灣的法律禁止販賣和使用電子煙。'),
+tq('coffee','只要用看的、用聞的，就能分辨有沒有毒品。',false,'新的毒品偽裝得很像，連大人也看不出來。所以要看「來源」。'),
+tq('kid','遇到毒品的事說出來、請人幫忙，是勇敢的行為。',true,'沒錯！老師、家人和專線人員都會幫你。')],true,
+'<div class="note"><b>說出來，才有人能幫忙</b>法律會處罰傷害別人的人，也有治療和輔導的方法，幫助想離開毒品的人。</div>')},
+tel(){box.innerHTML=`<div class="tel">${[['110','有人給你或賣你可疑的東西、你覺得有危險：找警察。'],['119','有人昏倒、叫不醒、呼吸怪怪的：叫救護車。'],['0800-770-885','毒品諮詢專線「請請你，幫幫我」。24 小時、免費，家人也可以打。'],['113','有人傷害你或家裡不安全：保護專線，24 小時。']].map(a=>`<div class="panel"><strong>${a[0]}</strong>${a[1]}</div>`).join('')}</div>
+<p class="big" style="margin-top:16px">身邊的大人也可以：爸媽、班導師、輔導老師、護理師。一個人沒聽懂，就再找下一個。</p>
+<div class="note"><b>如果是家人遇到毒品問題</b>這不是你的錯，也不是你要負責解決的事。你可以告訴老師或輔導老師，讓大人來幫忙。</div>
+<p class="big" style="margin-top:16px">小測驗：哪一支是毒品諮詢專線？</p><div class="pick"><button>110</button><button>0800-770-885</button><button>119</button></div><div id="fb" role="status"></div>`;
+ box.querySelectorAll('.pick button').forEach((b,i)=>b.onclick=()=>{b.className=i===1?'y':'x';$('fb').innerHTML=`<div class="note"><b>${i===1?'答對了！':'再看一次上面的號碼'}</b>${i===1?'770-885 唸起來就像「請請你，幫幫我」。'+done('tel'):'提示：請請你，幫幫我。'}</div>`;$('fb').scrollIntoView({block:'nearest'})})},
+aid(){const A=['先確定自己安全，不要碰現場的粉末、煙油或飲料','大聲找大人來，打 119 說出地點和狀況','不要讓他一個人，注意他有沒有呼吸','把看到的事老實告訴救護人員，例如他吃了或喝了什麼'];
+ box.innerHTML=`<p class="big">如果有人吃了奇怪的東西，變得昏昏沉沉、叫不醒、一直發抖，你可以這樣做：</p><ol class="steps">${A.map(a=>`<li>${a}</li>`).join('')}</ol><div class="note"><b>不要做這些事</b>不要給他吃東西或喝水，不要叫他催吐，也不要因為怕被罵就不說。</div><p class="big" style="margin-top:16px">小測驗：朋友昏倒了，第一通電話打哪裡？</p><div class="pick h"><button>打給同學問怎麼辦</button><button>打 119</button></div><div id="fb" role="status"></div>`;
+ box.querySelectorAll('.pick button').forEach((b,i)=>b.onclick=()=>{b.className=i?'y':'x';$('fb').innerHTML=`<div class="note"><b>${i?'答對了！':'再想想看'}</b>${i?'119 會派救護車，電話裡也會教你該怎麼做。'+done('aid'):'同學可能也不知道，時間很寶貴。'}</div>`;$('fb').scrollIntoView({block:'nearest'})})},
+cert(){const left=IDS.filter(i=>!got.has(i));if(left.length){box.innerHTML=`<p class="big">還差 ${left.length} 個印章就能領證書。點一下，走過去參觀：</p>${stampHtml(left)}`;bindStamps();return}
+ box.innerHTML=`<p class="big"><label for="who">你的名字</label></p><input id="who" maxlength="12" autocomplete="off"><div class="cert"><h3>反毒博物館 參觀證書</h3><div class="nm"></div><p class="big">完成六個展廳的參觀，集滿 11 個印章。</p><p class="big">我答應自己：不好奇、不嘗試，<br>遇到可疑的東西，馬上告訴大人。</p><svg viewBox="0 0 150 180" aria-hidden="true">${CAT}</svg><p style="margin:0" id="day"></p></div>`;
+ const t=new Date(),f=$('who'),n=box.querySelector('.nm');$('day').textContent=`中華民國 ${t.getFullYear()-1911} 年 ${t.getMonth()+1} 月 ${t.getDate()} 日`;f.value=nm;const p=()=>{nm=f.value;n.textContent=nm.trim()||'小小守護員'};f.oninput=p;p()}
+};
+const stampHtml=ids=>`<div class="stamps">${ids.map(i=>`<button data-go="${i}" class="${got.has(i)?'got':''}">${NAME[i]}<br>${got.has(i)?'已蓋章':'還沒參觀'}</button>`).join('')}</div>`;
+function bindStamps(){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dlg.close();go(b.dataset.go)})}
+function book(){show('印章本','#ffd05a',`${stampHtml(IDS)}<button class="next" id="wipe" style="background:#39406a">換下一位同學（清除印章）</button>`);bindStamps();
+ const b=$('wipe');b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='確定清除？再按一次';return}got.clear();nm='';try{localStorage.removeItem(KEY)}catch{}paint();dlg.close();walkTo(420)}}
+$('book').onclick=book;
+$('about').onclick=()=>show('給老師','#ffd05a',`<p>適合國小中、高年級。可以先用大螢幕帶全班走一次，再讓學生自己逛展、集印章。低年級建議由老師陪同，並以「安檢輸送帶」和「求助電話」為主。</p>
+<p>印章只存在這台電腦的瀏覽器裡，不會上傳。電腦教室換班時，請到印章本按「換下一位同學」。姓名不會儲存。</p>
+<h3>課堂討論</h3><p>「安檢三問」是哪三問？如果拒絕以後朋友不理你，可以怎麼辦？你最信任的三個大人是誰？</p>
+<h3>資料來源與延伸資源</h3><p><a href="https://antidrug.moj.gov.tw/" target="_blank" rel="noopener">法務部反毒大本營</a>（拒絕技巧、毒品分級）<br><a href="https://mohw.gov.tw/cp-16-49406-1.html" target="_blank" rel="noopener">食藥署：反毒防身 5 術</a><br><a href="https://www.foodnext.net/news/newsnow/paper/5234862103" target="_blank" rel="noopener">食藥署藥物食品安全週報第 930 期</a>（偽裝型態）<br><a href="https://mohw.gov.tw/cp-16-86990-1.html" target="_blank" rel="noopener">衛福部：0800-770-885 諮詢專線</a><br><a href="https://www.cna.com.tw/news/ahel/202510010226.aspx" target="_blank" rel="noopener">中央社：依托咪酯的危害</a><br><a href="https://news.ltn.com.tw/amp/news/society/paper/1760594" target="_blank" rel="noopener">自由時報：依托咪酯改列第一級毒品</a></p>`);
+
+/* ---------- 開館 ---------- */
+const ro=new ResizeObserver(size);ro.observe(stage);paint();
+const start=d=>{if(d&&d.px){px=d.px;nm=d.nm||''}size();if(d&&d.cur&&PAGE[d.cur])open(d.cur)};
+window.claude?.hot?.snapshot?.(()=>({px,nm,cur}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start({});
+}
+</script>
+</body>
+</html>

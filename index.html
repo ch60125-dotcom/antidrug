@@ -66,6 +66,10 @@
   .game h3{margin:0;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:900;text-shadow:0 3px 12px rgba(0,0,0,.2)}
   .game p{margin:6px 0 16px;font-size:1.05rem}
   .play{display:inline-block;padding:10px 28px;border-radius:99px;background:#fff;color:#ff4f81;font-weight:900;font-size:1.1rem;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+  .game + .game{margin-top:26px}
+  .game.museum{background:linear-gradient(135deg,#1d8794,#2b9aa8 45%,#3fa9f5);box-shadow:0 20px 50px rgba(43,154,168,.35)}
+  .game.museum:hover{box-shadow:0 28px 60px rgba(43,154,168,.45)}
+  .game.museum .play{color:#17707c}
   @media (max-width:560px){.game{flex-direction:column;text-align:center;padding:30px 22px}}
 
   /* ===== 拒毒小撇步 ===== */
@@ -146,7 +150,7 @@
 
 <nav>
   <ul>
-    <li><a href="#game">🎮 反毒闖關</a></li>
+    <li><a href="#game">🎮 互動學習區</a></li>
     <li><a href="#tips">拒毒小撇步</a></li>
     <li><a href="#links">相關連結</a></li>
     <li><a href="#help">求助專線</a></li>
@@ -156,13 +160,21 @@
 <main>
 
   <section id="game">
-    <div class="title reveal"><small>GAME</small><h2>反毒闖關</h2></div>
+    <div class="title reveal"><small>PLAY &amp; LEARN</small><h2>互動學習區</h2></div>
     <a class="game reveal" href="game/">
       <div class="game-ico" aria-hidden="true">🦸</div>
       <div class="game-txt">
         <h3>拒毒小勇士</h3>
         <p>闖過一道道關卡，學會識毒、拒毒，成為守護校園的小勇士！</p>
         <span class="play">▶ 開始闖關</span>
+      </div>
+    </a>
+    <a class="game museum reveal" href="museum/">
+      <div class="game-ico" aria-hidden="true">🏛️</div>
+      <div class="game-txt">
+        <h3>反毒博物館</h3>
+        <p>跟著石虎逛六個展廳，收集 11 個印章，領取參觀證書！</p>
+        <span class="play">▶ 進館參觀</span>
       </div>
     </a>
   </section>
